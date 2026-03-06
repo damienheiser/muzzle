@@ -4,13 +4,23 @@
 
 ## Purpose
 
-**mfwa** (macOS Firewall Automation) — a unified macOS firewall product replacing Murus and Vallum. Integrates PF (Packet Filter) and ALF (Application Layer Firewall) into a single tool with:
+**mfwa** (macOS Firewall Automation) — a native macOS firewall + traffic intelligence app replacing Murus and Vallum. Beautiful SwiftUI GUI following MacGuts design patterns, with a Python mitmproxy daemon for deep traffic inspection and on-device AI for exfiltration detection.
 
-- **Apple service intelligence** — curated database of every known macOS system service, its binary path, network needs, and whether it's user-initiated or telemetry
-- **Telemetry blocking** — block Apple analytics, diagnostics, and third-party phone-home calls by default
-- **User-intent filtering** — distinguish user-initiated network activity from background system calls
-- **Clean UI** — no popup storm; smart defaults with a proper management interface
-- **Unified PF + ALF** — one tool to manage both layers coherently
+### Core Principles
+- **Outcome buttons, not atomic calls** — "Block All Telemetry" as one button, not 50 rules
+- **Service intelligence** — curated database of every macOS service, its purpose, and network needs
+- **No popups** — smart defaults with a dashboard, not Vallum-style modal hell
+- **On-device AI** — Apple Intelligence + Ollama for traffic classification, nothing leaves the Mac
+- **Dual-layer firewall** — unified PF + ALF management in one tool
+
+## Sibling Project: MacGuts
+
+MacGuts (`Systems Operations/MacGuts/`) is the design reference. mfwa follows:
+- Same MVVM + actor service architecture
+- Same design system (`DS` namespace)
+- Same NavigationSplitView + icon sidebar pattern
+- Same command preview bar, confirmation dialogs, risk levels
+- Same non-sandboxed, zero-dependency philosophy
 
 ## Rules of Engagement
 
@@ -18,37 +28,63 @@
 - NEVER commit network specifics (IPs, ports, rules with real addresses) to git
 - All rule changes require documented purpose and rollback plan
 - Test PF rule changes with `pfctl -n` (dry-run) before applying
+- Swift code follows MacGuts conventions (actors for services, @MainActor ViewModels)
 - Python code requires type hints and docstrings
-- Apple service database uses generic domain patterns, not resolved IPs
 
 ## Architecture
 
-- `src/mfwa/pf/` — PF rule generation, validation, deployment
-- `src/mfwa/alf/` — ALF (socketfilterfw) rule management
-- `src/mfwa/monitor/` — State monitoring, drift detection, alerting
-- `src/mfwa/harden/` — Security hardening profiles and enforcement
-- `src/mfwa/services/` — Apple service intelligence database
-- `src/mfwa/intent/` — User-intent detection (user-initiated vs background)
-- `src/mfwa/cli.py` — Unified CLI entry point
-- `profiles/` — Rule templates and hardening baselines (YAML)
-- `services/` — Apple service definitions (YAML)
-- `runbooks/` — Operational procedures
-- `tests/` — Test suite
+### Swift (GUI + Firewall Management)
+```
+MFWApp/
+  App/           — @main entry point, window/menu config
+  Models/        — Service definitions, firewall rules, outcomes, traffic events
+  ViewModels/    — @MainActor ObservableObject per module
+  Views/         — SwiftUI views, NavigationSplitView, outcome cards
+  Services/      — Actor-isolated: PfctlService, ALFService, ServiceDB, ProxyClient
+  Utilities/     — Design system, shell executor, extensions
+  AI/            — Apple Intelligence classifier (FoundationModels)
+```
+
+### Python (MITM Proxy + Analysis)
+```
+src/mfwa/
+  proxy/         — mitmproxy addon pipeline
+  analyzer/      — Pattern matcher, anomaly detector
+  services/      — Service database loader (shared YAML)
+  cli.py         — Daemon management CLI
+```
+
+### Shared
+```
+services/        — Apple service YAML definitions (read by both Swift and Python)
+profiles/        — Hardening profile definitions (YAML)
+```
 
 ## Tech Stack
 
-- Python 3.14 — orchestration, monitoring, CLI
-- Click + Rich — CLI framework with good terminal UI
-- YAML — service definitions, rule templates, profiles
-- pytest + mypy + ruff — testing, types, linting
+| Component | Technology | Purpose |
+|-----------|-----------|---------|
+| GUI | SwiftUI (macOS 15+) | Native animated dashboard |
+| Firewall mgmt | Swift + pfctl/socketfilterfw | PF and ALF control |
+| MITM proxy | Python + mitmproxy 12.x | Traffic interception and inspection |
+| AI (primary) | Swift + FoundationModels | On-device Apple Intelligence |
+| AI (fallback) | Python + Ollama (Gemma 3 4B) | Local LLM when AI not enabled |
+| AI (baseline) | Python regex/signatures | Pattern matching always available |
+| IPC | Unix socket + JSON-RPC | Swift app <-> Python daemon |
+| Service DB | YAML | Human-readable, shared between layers |
 
 ## Commands
 
 ```bash
+# Swift app
+swift build                         # Build the app
+swift test                          # Run Swift tests
+make run                            # Build and launch
+
+# Python daemon
 source .venv/bin/activate
-pytest -v                          # Run tests
-mypy src/                          # Type check
-ruff check src/ tests/             # Lint
-mfwa status                        # Show firewall status
-mfwa --help                        # CLI help
+pytest -v                           # Run Python tests
+mypy src/                           # Type check Python
+ruff check src/ tests/              # Lint Python
+mfwa proxy start                    # Start MITM proxy daemon
 ```
