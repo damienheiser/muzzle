@@ -94,20 +94,53 @@ Source of truth for all work items.
 24. User-Intent Detector
 25. Drift Monitor + Alerting
 
-## Lunation 1 — Ready to Build
+## Lunation 1 — IN PROGRESS
 
-- [ ] **SwiftUI App Shell**
-  - [ ] Create Swift Package (macOS 15+)
-  - [ ] Port MacGuts design system (DS namespace)
-  - [ ] NavigationSplitView + icon sidebar
-  - [ ] Command palette skeleton
-  - [ ] Outcome card grid view
-  - [ ] Status bar with firewall state
-- [ ] **Apple Service Database**
-  - [ ] Expand to 30+ services (full macOS daemon catalog)
-  - [ ] Swift YAML loader
-  - [ ] Service browser view with category filters
-- [ ] **PF + ALF Managers**
-  - [ ] Actor-based services (follow MacGuts PfctlService pattern)
-  - [ ] Parse rules, states, info
-  - [ ] Outcome execution engine (run outcome steps)
+- [x] **SwiftUI App Shell**
+  - [x] Create Swift Package (macOS 15+, swift-tools-version 6.0, Yams dependency)
+  - [x] Port MacGuts design system (DS namespace — Fonts, Icons, Spacing, Card, Sidebar, Colors)
+  - [x] IconSidebar (collapsible, 5 categories, status indicators)
+  - [x] ContentView with detail view routing
+  - [x] Command palette (Cmd+K, search/filter, keyboard navigation)
+  - [x] StatusBarView (PF/ALF state, rule counts, service/outcome counts)
+  - [x] ToastView (success/error notifications)
+  - [x] DashboardView (status cards, ALF details, quick actions)
+  - [x] Outcome card grid (category grouping, risk badges, detail sheet)
+  - [x] PlaceholderView for future sections
+  - [x] Constants, Extensions
+- [x] **Apple Service Database**
+  - [x] Expand to 31 services (8 essential, 7 telemetry, 16 optional)
+  - [x] Swift YAML loader (ServiceDatabase actor, Yams decoder)
+  - [x] Service browser view (list + detail, category filter, search, port/destination display)
+- [x] **PF + ALF Managers**
+  - [x] PfctlService actor (getState, getRules, getAnchors, getAnchorRules, getActiveConnections, getTrafficStats, enable/disable, dryRun, loadAnchorRules, flushAnchorRules)
+  - [x] ALFService actor (getState, getAppRules, enable/disable, setStealthMode, setBlockAll, allowApp/blockApp/removeApp)
+  - [x] Full PF rule parser (action, direction, proto, from, to, port)
+  - [x] ALF app list parser (path extraction, allow/block status)
+  - [x] Connection state parser
+  - [x] Traffic stats parser
+  - [x] PFRulesView (table with filter, enable/disable toggle)
+  - [x] ALFRulesView (table with stealth mode display, filter)
+  - [x] ConnectionsView (live table with auto-refresh, traffic stats, state coloring)
+- [x] **Models**
+  - [x] Outcome model (Codable from YAML, options, parameters, steps, DynamicCodingKey)
+  - [x] AppleService model (Codable, network requirements, ports, destinations)
+  - [x] FirewallRule, FirewallState, FirewallStats, ALFState, ALFAppRule
+  - [x] ActiveConnection, TrafficStats, CommandResult
+  - [x] SidebarItem + SidebarCategory (5 categories, 12 items)
+- [x] **ViewModels**
+  - [x] AppViewModel (central state, firewall refresh, data loading)
+  - [x] FirewallViewModel (PF + ALF state, enable/disable actions)
+  - [x] OutcomeViewModel (load, filter, category grouping)
+  - [x] ServiceViewModel (load, filter, category grouping)
+- [x] **Services**
+  - [x] ShellExecutor actor (execute, executeWithPrivileges, Swift 6 strict concurrency)
+  - [x] OutcomeLoader actor (YAML directory scan, search, category grouping)
+- [ ] Outcome execution engine (Phase 2 — requires wiring outcomes to PF/ALF services)
+
+## Lunation 2 — Next Up
+
+- [ ] Outcome Engine (execute step sequences against PF/ALF)
+- [ ] Notification/Ask System (banner notifications, auto-block timer)
+- [ ] Atomic Rule Editor (full PF/ALF rule builder UI)
+- [ ] Telemetry Blocker (wire up telemetry outcomes)
