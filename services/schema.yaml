@@ -1,0 +1,19 @@
+# Apple Service Definition Schema
+#
+# Each service YAML file defines one macOS system service or daemon.
+# Files are named: <bundle-id-or-name>.yaml
+#
+# Schema:
+#   name: Human-readable service name
+#   binary_paths: List of executable paths for this service
+#   category: essential | telemetry | optional | user-app | unknown
+#   user_initiated: bool - true if this service only runs due to user action
+#   description: What this service does
+#   network:
+#     requires_network: bool
+#     listens: bool - whether it accepts incoming connections
+#     destinations: list of domain patterns (not IPs) it contacts
+#     ports: list of port/protocol pairs it uses
+#     protocols: list of protocols (tcp, udp, etc.)
+#   notes: Any relevant operational notes
+#   references: URLs to Apple documentation or research

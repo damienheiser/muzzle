@@ -1,0 +1,21 @@
+name: configd
+binary_paths:
+  - /usr/libexec/configd
+category: essential
+user_initiated: false
+description: >
+  System Configuration daemon. Manages network configuration, interface
+  state, DNS settings, proxy configuration, and network location switching.
+  Blocking breaks network connectivity management.
+network:
+  requires_network: true
+  listens: false
+  destinations: []
+  ports:
+    - {port: 67, protocol: udp, direction: outbound, purpose: "DHCP client"}
+    - {port: 68, protocol: udp, direction: inbound, purpose: "DHCP client"}
+  protocols: [udp]
+notes: >
+  Essential for DHCP and network interface management. Must remain unblocked.
+references:
+  - https://developer.apple.com/documentation/systemconfiguration

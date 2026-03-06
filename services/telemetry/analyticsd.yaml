@@ -1,0 +1,24 @@
+name: analyticsd
+binary_paths:
+  - /System/Library/PrivateFrameworks/CoreAnalytics.framework/Support/analyticsd
+category: telemetry
+user_initiated: false
+description: >
+  Apple Analytics daemon. Processes and uploads usage analytics, app analytics,
+  and system performance data. Works alongside diagnosticd for telemetry
+  collection.
+network:
+  requires_network: true
+  listens: false
+  destinations:
+    - "xp.apple.com"
+    - "*.xp.apple.com"
+    - "metrics.apple.com"
+    - "*.metrics.apple.com"
+  ports:
+    - {port: 443, protocol: tcp, direction: outbound, purpose: "Analytics upload"}
+  protocols: [tcp]
+notes: >
+  Safe to block. Does not affect system functionality.
+  Part of the broader Apple telemetry pipeline.
+references: []

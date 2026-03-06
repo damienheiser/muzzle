@@ -1,0 +1,25 @@
+name: mDNSResponder
+binary_paths:
+  - /usr/sbin/mDNSResponder
+category: essential
+user_initiated: false
+description: >
+  Core DNS resolver and Bonjour/mDNS service. Handles all DNS lookups,
+  multicast DNS for local network service discovery, and DNSSEC validation.
+  Blocking this breaks ALL name resolution.
+network:
+  requires_network: true
+  listens: true
+  destinations:
+    - "*.apple.com"  # DNS-over-HTTPS fallback
+  ports:
+    - {port: 53, protocol: udp, direction: outbound, purpose: "DNS queries"}
+    - {port: 53, protocol: tcp, direction: outbound, purpose: "DNS queries (TCP fallback)"}
+    - {port: 5353, protocol: udp, direction: both, purpose: "mDNS/Bonjour"}
+    - {port: 443, protocol: tcp, direction: outbound, purpose: "DNS-over-HTTPS"}
+  protocols: [udp, tcp]
+notes: >
+  Never block this service. If you want DNS filtering, use upstream DNS
+  (Pi-hole, AdGuard, etc.) rather than blocking mDNSResponder itself.
+references:
+  - https://developer.apple.com/bonjour/

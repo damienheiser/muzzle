@@ -1,0 +1,23 @@
+name: apsd
+binary_paths:
+  - /System/Library/PrivateFrameworks/ApplePushService.framework/apsd
+category: optional
+user_initiated: false
+description: >
+  Apple Push Notification Service daemon. Maintains persistent connection
+  to Apple's push notification servers. Required for iMessage, FaceTime,
+  Find My, and all push notifications.
+network:
+  requires_network: true
+  listens: false
+  destinations:
+    - "*.push.apple.com"
+    - "courier.push.apple.com"
+  ports:
+    - {port: 443, protocol: tcp, direction: outbound, purpose: "Push notification channel"}
+    - {port: 5223, protocol: tcp, direction: outbound, purpose: "Push notification channel (legacy)"}
+  protocols: [tcp]
+notes: >
+  Blocking disables ALL push notifications including iMessage and FaceTime.
+  Block only if you don't use any Apple notification-dependent services.
+references: []

@@ -1,0 +1,23 @@
+name: diagnosticd
+binary_paths:
+  - /usr/libexec/diagnosticd
+category: telemetry
+user_initiated: false
+description: >
+  Apple Diagnostics daemon. Collects and reports crash data, usage analytics,
+  and system diagnostics to Apple. This is the primary telemetry collection
+  daemon on macOS.
+network:
+  requires_network: true
+  listens: false
+  destinations:
+    - "diagnosics.apple.com"
+    - "diagnostics.apple.com.akadns.net"
+    - "*.diagnostics.apple.com"
+  ports:
+    - {port: 443, protocol: tcp, direction: outbound, purpose: "Telemetry upload"}
+  protocols: [tcp]
+notes: >
+  Safe to block. Disabling does not affect system functionality.
+  Can also be disabled via System Settings > Privacy > Analytics.
+references: []
