@@ -1,0 +1,20 @@
+name: locationd
+binary_paths:
+  - /usr/libexec/locationd
+category: optional
+user_initiated: false
+description: >
+  Location services daemon. Provides GPS, Wi-Fi positioning, and
+  cell tower triangulation to apps with location permission.
+network:
+  requires_network: true
+  listens: false
+  destinations:
+    - "gs-loc.apple.com"
+    - "ls.apple.com"
+  ports:
+    - {port: 443, protocol: tcp, direction: outbound, purpose: "Wi-Fi positioning lookups"}
+  protocols: [tcp]
+notes: >
+  Blocking network access disables Wi-Fi positioning (which is the primary
+  positioning method on Macs without GPS). Location services will not work.

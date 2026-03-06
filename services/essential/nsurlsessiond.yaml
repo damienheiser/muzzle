@@ -1,0 +1,21 @@
+name: nsurlsessiond
+binary_paths:
+  - /usr/libexec/nsurlsessiond
+category: essential
+user_initiated: false
+description: >
+  Background URL session daemon. Handles background downloads and uploads
+  for all apps using NSURLSession background transfer API. Used by App Store,
+  iCloud, Mail, and many third-party apps.
+network:
+  requires_network: true
+  listens: false
+  destinations:
+    - "*.apple.com"
+    - "*.icloud.com"
+  ports:
+    - {port: 443, protocol: tcp, direction: outbound, purpose: "HTTPS transfers"}
+    - {port: 80, protocol: tcp, direction: outbound, purpose: "HTTP fallback"}
+  protocols: [tcp]
+notes: >
+  Blocking this breaks background downloads for all apps.

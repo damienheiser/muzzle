@@ -1,0 +1,18 @@
+name: networkd
+binary_paths:
+  - /usr/libexec/networkd
+category: essential
+user_initiated: false
+description: >
+  Core networking daemon. Manages network interfaces, connections, and
+  data path configuration. Blocking this breaks all network connectivity.
+network:
+  requires_network: true
+  listens: false
+  destinations: []
+  ports: []
+  protocols: [tcp, udp]
+notes: >
+  Never block. This is the backbone of macOS networking.
+references:
+  - https://developer.apple.com/documentation/network

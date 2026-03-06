@@ -1,0 +1,20 @@
+name: findmydeviced
+binary_paths:
+  - /usr/libexec/findmydeviced
+category: optional
+user_initiated: false
+description: >
+  Find My device daemon. Reports device location to Apple's Find My network
+  and receives remote commands (lock, erase, play sound).
+network:
+  requires_network: true
+  listens: false
+  destinations:
+    - "p*-fmip.icloud.com"
+    - "*.icloud.com"
+  ports:
+    - {port: 443, protocol: tcp, direction: outbound, purpose: "Location reporting and remote commands"}
+  protocols: [tcp]
+notes: >
+  Blocking this means the Mac won't appear in Find My and can't receive
+  remote lock/erase commands. Consider security implications before blocking.

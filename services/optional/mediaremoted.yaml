@@ -1,0 +1,19 @@
+name: mediaremoted
+binary_paths:
+  - /usr/libexec/mediaremoted
+category: optional
+user_initiated: false
+description: >
+  Media Remote daemon. Handles remote control of media playback,
+  AirPlay sessions, and Apple TV Remote functionality.
+network:
+  requires_network: true
+  listens: true
+  destinations: []
+  ports:
+    - {port: 7000, protocol: tcp, direction: both, purpose: "AirPlay"}
+    - {port: 5353, protocol: udp, direction: both, purpose: "Bonjour discovery for AirPlay"}
+  protocols: [tcp, udp]
+notes: >
+  Only needed if you use AirPlay or Apple TV Remote. Safe to block
+  if you don't use media streaming between devices.

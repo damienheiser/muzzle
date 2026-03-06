@@ -1,0 +1,19 @@
+name: osanalyticshelper
+binary_paths:
+  - /usr/libexec/osanalyticshelper
+category: telemetry
+user_initiated: false
+description: >
+  Collects and submits OS analytics data to Apple. Part of the analytics
+  pipeline that reports crash data, usage statistics, and system health.
+network:
+  requires_network: true
+  listens: false
+  destinations:
+    - "xp.apple.com"
+    - "*.apple-analytics.com"
+  ports:
+    - {port: 443, protocol: tcp, direction: outbound, purpose: "Analytics submission"}
+  protocols: [tcp]
+notes: >
+  Safe to block. Controlled by Settings > Privacy > Analytics & Improvements.

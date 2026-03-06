@@ -1,0 +1,22 @@
+name: trustd
+binary_paths:
+  - /usr/libexec/trustd
+category: essential
+user_initiated: false
+description: >
+  Certificate trust evaluation daemon. Performs OCSP checks and
+  certificate chain validation for all TLS connections.
+network:
+  requires_network: true
+  listens: false
+  destinations:
+    - "ocsp.apple.com"
+    - "ocsp2.apple.com"
+    - "valid.apple.com"
+    - "certs.apple.com"
+  ports:
+    - {port: 80, protocol: tcp, direction: outbound, purpose: "OCSP responder"}
+    - {port: 443, protocol: tcp, direction: outbound, purpose: "OCSP over HTTPS"}
+  protocols: [tcp]
+notes: >
+  Blocking this may cause certificate validation failures across the system.

@@ -1,0 +1,20 @@
+name: CalendarAgent
+binary_paths:
+  - /System/Library/PrivateFrameworks/CalendarAgent.framework/Executables/CalendarAgent
+category: optional
+user_initiated: false
+description: >
+  Calendar sync agent. Syncs calendars with iCloud, Google, Exchange,
+  and CalDAV servers. Manages event notifications and invitations.
+network:
+  requires_network: true
+  listens: false
+  destinations:
+    - "*.icloud.com"
+    - "caldav.icloud.com"
+  ports:
+    - {port: 443, protocol: tcp, direction: outbound, purpose: "Calendar sync (CalDAV over HTTPS)"}
+  protocols: [tcp]
+notes: >
+  Block if you don't use Calendar.app. Third-party calendar apps may
+  have their own sync mechanisms.

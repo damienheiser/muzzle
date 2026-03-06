@@ -1,0 +1,25 @@
+name: softwareupdated
+binary_paths:
+  - /usr/sbin/softwareupdated
+  - /System/Library/CoreServices/Software Update.app/Contents/MacOS/Software Update
+category: optional
+user_initiated: false
+description: >
+  Software Update daemon. Checks for and downloads macOS system updates,
+  security patches, and XProtect definitions.
+network:
+  requires_network: true
+  listens: false
+  destinations:
+    - "swscan.apple.com"
+    - "swcdnlocator.apple.com"
+    - "updates.cdn-apple.com"
+    - "osxapps.itunes.apple.com"
+    - "mesu.apple.com"
+  ports:
+    - {port: 443, protocol: tcp, direction: outbound, purpose: "Update catalog and downloads"}
+    - {port: 80, protocol: tcp, direction: outbound, purpose: "CDN downloads"}
+  protocols: [tcp]
+notes: >
+  Blocking this prevents system updates. Not recommended to block long-term
+  as security patches will be missed.

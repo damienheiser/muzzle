@@ -1,0 +1,20 @@
+name: CommCenter
+binary_paths:
+  - /System/Library/Frameworks/CoreTelephony.framework/Support/CommCenter
+category: optional
+user_initiated: false
+description: >
+  Communications center daemon. Manages cellular data, phone relay,
+  and SMS/MMS forwarding from iPhone to Mac. Only active on Macs
+  with cellular support or iPhone Continuity features.
+network:
+  requires_network: true
+  listens: true
+  destinations:
+    - "*.apple.com"
+  ports:
+    - {port: 443, protocol: tcp, direction: outbound, purpose: "Cellular/relay services"}
+  protocols: [tcp]
+notes: >
+  Only relevant for Macs using iPhone cellular relay or phone calls on Mac.
+  Safe to block if you don't use these Continuity features.

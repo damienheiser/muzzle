@@ -1,0 +1,19 @@
+name: bird
+binary_paths:
+  - /System/Library/PrivateFrameworks/CloudDocsDaemon.framework/Support/bird
+category: optional
+user_initiated: false
+description: >
+  iCloud Documents sync helper. Assists cloudd with file synchronization
+  for apps that use iCloud document storage (Pages, Numbers, Keynote, etc).
+network:
+  requires_network: true
+  listens: false
+  destinations:
+    - "*.icloud.com"
+    - "*.icloud-content.com"
+  ports:
+    - {port: 443, protocol: tcp, direction: outbound, purpose: "Document sync"}
+  protocols: [tcp]
+notes: >
+  Block alongside cloudd if you don't use iCloud Drive or iCloud Documents.

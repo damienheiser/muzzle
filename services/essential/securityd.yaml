@@ -1,0 +1,24 @@
+name: securityd
+binary_paths:
+  - /usr/sbin/securityd
+  - /usr/libexec/securityd_service
+category: essential
+user_initiated: false
+description: >
+  Security server daemon. Manages keychain access, certificate validation,
+  code signing checks, and OCSP/CRL lookups. Blocking this breaks TLS,
+  app launching, and authentication.
+network:
+  requires_network: true
+  listens: false
+  destinations:
+    - "ocsp.apple.com"
+    - "crl.apple.com"
+    - "valid.apple.com"
+  ports:
+    - {port: 80, protocol: tcp, direction: outbound, purpose: "OCSP certificate checks"}
+    - {port: 443, protocol: tcp, direction: outbound, purpose: "CRL/OCSP over HTTPS"}
+  protocols: [tcp]
+notes: >
+  Essential for TLS certificate validation. Blocking may cause
+  apps to fail to launch or HTTPS to break silently.

@@ -1,0 +1,19 @@
+name: spindump
+binary_paths:
+  - /usr/sbin/spindump
+  - /usr/libexec/spindump_agent
+category: telemetry
+user_initiated: false
+description: >
+  Captures hang and spin reports when applications become unresponsive.
+  Reports are optionally sent to Apple for analytics.
+network:
+  requires_network: true
+  listens: false
+  destinations:
+    - "radarsubmissions.apple.com"
+  ports:
+    - {port: 443, protocol: tcp, direction: outbound, purpose: "Hang report upload"}
+  protocols: [tcp]
+notes: >
+  Safe to block network access. Spin/hang logs are still captured locally.

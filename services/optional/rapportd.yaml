@@ -1,0 +1,19 @@
+name: rapportd
+binary_paths:
+  - /usr/libexec/rapportd
+category: optional
+user_initiated: false
+description: >
+  Rapport daemon for device-to-device communication. Powers Handoff,
+  Universal Control, Sidecar, AirPlay, and other Continuity features
+  between Apple devices.
+network:
+  requires_network: true
+  listens: true
+  destinations: []
+  ports:
+    - {port: 49152, protocol: tcp, direction: both, purpose: "Device-to-device communication (dynamic high ports)"}
+  protocols: [tcp, udp]
+notes: >
+  Blocking this disables Continuity features (Handoff, Universal Control,
+  Sidecar, AirPlay to Mac). Safe to block if you don't use multi-device features.

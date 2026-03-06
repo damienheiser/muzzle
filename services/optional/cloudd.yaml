@@ -1,0 +1,21 @@
+name: cloudd
+binary_paths:
+  - /System/Library/PrivateFrameworks/CloudDocsDaemon.framework/Versions/A/Support/cloudd
+category: optional
+user_initiated: false
+description: >
+  iCloud Drive sync daemon. Manages file sync between the Mac and iCloud Drive.
+  Handles upload, download, and conflict resolution for iCloud documents.
+network:
+  requires_network: true
+  listens: false
+  destinations:
+    - "*.icloud.com"
+    - "*.icloud-content.com"
+    - "gateway.icloud.com"
+  ports:
+    - {port: 443, protocol: tcp, direction: outbound, purpose: "iCloud Drive sync"}
+  protocols: [tcp]
+notes: >
+  Block if you don't use iCloud Drive. Blocking stops file sync only —
+  other iCloud services (Keychain, Photos) use different daemons.

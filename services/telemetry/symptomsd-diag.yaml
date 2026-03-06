@@ -1,0 +1,20 @@
+name: SubmitDiagInfo
+binary_paths:
+  - /usr/libexec/SubmitDiagInfo
+  - /System/Library/CoreServices/SubmitDiagInfo
+category: telemetry
+user_initiated: false
+description: >
+  Submits diagnostic information to Apple servers. Sends crash reports,
+  hang logs, and diagnostic data when "Share Mac Analytics" is enabled.
+network:
+  requires_network: true
+  listens: false
+  destinations:
+    - "diagassets.apple.com"
+    - "radarsubmissions.apple.com"
+  ports:
+    - {port: 443, protocol: tcp, direction: outbound, purpose: "Diagnostic data upload"}
+  protocols: [tcp]
+notes: >
+  Safe to block. Only submits data when analytics sharing is opted in.

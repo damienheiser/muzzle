@@ -1,0 +1,21 @@
+name: parsecd
+binary_paths:
+  - /usr/libexec/parsecd
+category: optional
+user_initiated: false
+description: >
+  Parsec daemon. Handles Spotlight Suggestions, Siri Knowledge, and
+  search suggestions. Sends search queries to Apple for server-side
+  results. Part of the proactive intelligence system.
+network:
+  requires_network: true
+  listens: false
+  destinations:
+    - "api-glb-usw2c.smoot.apple.com"
+    - "smoot.apple.com"
+  ports:
+    - {port: 443, protocol: tcp, direction: outbound, purpose: "Search suggestions"}
+  protocols: [tcp]
+notes: >
+  Safe to block. Disabling removes Spotlight web suggestions and
+  Siri Suggested websites. Local Spotlight search still works.

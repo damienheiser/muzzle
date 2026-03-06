@@ -1,0 +1,20 @@
+name: photoanalysisd
+binary_paths:
+  - /System/Library/PrivateFrameworks/PhotoAnalysis.framework/Versions/A/Support/photoanalysisd
+category: optional
+user_initiated: false
+description: >
+  Photos analysis daemon. Performs on-device face recognition, scene
+  classification, and object detection for the Photos library.
+  Occasionally syncs analysis results with iCloud.
+network:
+  requires_network: true
+  listens: false
+  destinations:
+    - "*.icloud.com"
+  ports:
+    - {port: 443, protocol: tcp, direction: outbound, purpose: "iCloud Photos analysis sync"}
+  protocols: [tcp]
+notes: >
+  The analysis itself is on-device. Network is only used to sync results
+  with iCloud Photos. Blocking has no impact if you don't use iCloud Photos.

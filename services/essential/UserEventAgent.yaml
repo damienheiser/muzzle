@@ -1,0 +1,17 @@
+name: UserEventAgent
+binary_paths:
+  - /usr/libexec/UserEventAgent
+category: essential
+user_initiated: false
+description: >
+  User event agent daemon. Loads plugins that respond to system events
+  including network changes, disk mounts, and user login events.
+network:
+  requires_network: false
+  listens: false
+  destinations: []
+  ports: []
+  protocols: []
+notes: >
+  Core system daemon. Generally does not make network connections itself
+  but plugins loaded by it may.

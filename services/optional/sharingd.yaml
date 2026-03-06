@@ -1,0 +1,18 @@
+name: sharingd
+binary_paths:
+  - /usr/libexec/sharingd
+category: optional
+user_initiated: false
+description: >
+  Sharing daemon. Powers AirDrop, Shared Albums, Find My device sharing,
+  and nearby device discovery for sharing operations.
+network:
+  requires_network: true
+  listens: true
+  destinations: []
+  ports:
+    - {port: 8770, protocol: tcp, direction: both, purpose: "AirDrop (AWDL)"}
+  protocols: [tcp, udp]
+notes: >
+  Blocking this disables AirDrop and nearby sharing. Uses Apple Wireless
+  Direct Link (AWDL) for local device discovery.

@@ -1,0 +1,20 @@
+name: ReportCrash
+binary_paths:
+  - /System/Library/CoreServices/ReportCrash
+category: telemetry
+user_initiated: false
+description: >
+  Crash reporter daemon. Captures crash logs when applications or system
+  processes crash. The logs themselves are useful for debugging, but
+  submission to Apple is telemetry.
+network:
+  requires_network: true
+  listens: false
+  destinations:
+    - "radarsubmissions.apple.com"
+  ports:
+    - {port: 443, protocol: tcp, direction: outbound, purpose: "Crash report upload"}
+  protocols: [tcp]
+notes: >
+  Safe to block network access. Crash logs are still written locally to
+  ~/Library/Logs/DiagnosticReports/ and /Library/Logs/DiagnosticReports/.

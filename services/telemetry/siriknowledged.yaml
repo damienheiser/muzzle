@@ -1,0 +1,20 @@
+name: siriknowledged
+binary_paths:
+  - /usr/libexec/siriknowledged
+category: telemetry
+user_initiated: false
+description: >
+  Siri knowledge daemon. Collects app usage data, interaction patterns,
+  and contextual signals for Siri Suggestions and Spotlight recommendations.
+network:
+  requires_network: true
+  listens: false
+  destinations:
+    - "smoot.apple.com"
+    - "bag.itunes.apple.com"
+  ports:
+    - {port: 443, protocol: tcp, direction: outbound, purpose: "Usage data sync"}
+  protocols: [tcp]
+notes: >
+  Safe to block. Disabling reduces Siri Suggestions quality but has
+  no impact on core functionality.

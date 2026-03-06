@@ -1,0 +1,21 @@
+name: IMDPersistenceAgent
+binary_paths:
+  - /System/Library/Frameworks/IMCore.framework/IMDPersistenceAgent.app/Contents/MacOS/IMDPersistenceAgent
+category: optional
+user_initiated: false
+description: >
+  iMessage persistence agent. Manages local storage and sync of iMessage
+  conversations, attachments, and read receipts.
+network:
+  requires_network: true
+  listens: false
+  destinations:
+    - "*.push.apple.com"
+    - "*.ess.apple.com"
+  ports:
+    - {port: 443, protocol: tcp, direction: outbound, purpose: "Message sync"}
+    - {port: 5223, protocol: tcp, direction: outbound, purpose: "Push service"}
+  protocols: [tcp]
+notes: >
+  Block if you don't use iMessage. Blocking disables iMessage send/receive
+  and Messages in iCloud sync.

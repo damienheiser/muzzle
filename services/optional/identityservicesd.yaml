@@ -1,0 +1,22 @@
+name: identityservicesd
+binary_paths:
+  - /System/Library/PrivateFrameworks/IDS.framework/identityservicesd.app/Contents/MacOS/identityservicesd
+category: optional
+user_initiated: false
+description: >
+  Identity Services daemon. Powers iMessage, FaceTime, Handoff, and
+  Universal Clipboard. Manages Apple ID authentication for these services.
+network:
+  requires_network: true
+  listens: true
+  destinations:
+    - "*.push.apple.com"
+    - "identity.apple.com"
+    - "*.ess.apple.com"
+  ports:
+    - {port: 443, protocol: tcp, direction: outbound, purpose: "Identity verification"}
+    - {port: 5223, protocol: tcp, direction: outbound, purpose: "Push notifications"}
+  protocols: [tcp]
+notes: >
+  Blocking this disables iMessage, FaceTime, Handoff, and Universal Clipboard.
+  AirDrop may also be affected.
