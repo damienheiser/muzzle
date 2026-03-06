@@ -23,6 +23,13 @@ backups/
 .vscode/
 *.swp
 
+# Swift
+.build/
+.swiftpm/
+Package.resolved
+*.xcodeproj/
+xcuserdata/
+
 # macOS
 .DS_Store
 
