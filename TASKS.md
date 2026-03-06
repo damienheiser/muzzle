@@ -7,103 +7,96 @@ Source of truth for all work items.
 - [x] Initialize git repository
 - [x] Create INFRASTRUCTURE.md with current system state
 - [x] Create project structure (initial Python)
-- [x] Create CLAUDE.md
-- [x] Create CHANGELOG.md
-- [x] Create initial runbooks
-- [x] Set up Python project (pyproject.toml, pytest, ruff, mypy)
-- [x] Verify toolchain: tests pass, lint clean, types clean
+- [x] Create CLAUDE.md, CHANGELOG.md, runbooks
+- [x] Set up Python 3.14 toolchain (pytest, ruff, mypy — all passing)
 - [x] Study MacGuts architecture for UI patterns
-- [x] Validate Apple Intelligence API (FoundationModels available, needs enabling)
+- [x] Validate Apple Intelligence API (FoundationModels available)
 - [x] Validate mitmproxy 12.x installed
-- [x] Research local LLM options (Gemma 3 4B, Phi-4 Mini, Llama 3.2 3B, Qwen3 8B)
+- [x] Research local LLM options
+- [x] Create 119 outcome presets across 12 categories
+- [x] Design notification/ask system (4-tier, auto-block, batch grouping)
+- [x] Design WAF-like continuous monitor (exfiltration, PII, attack vectors, beacons)
+- [x] Design location profiles (place-aware auto-switching with static/DHCP per location)
+- [x] Full outcome schema with options, parameters, conditionals, composites
+- [x] VPN tooling design (ZeroTier, WireGuard, Tailscale, OpenVPN + controllers)
 
-## Architecture Decision: Hybrid Swift + Python
+## Capability Inventory (Final)
 
-**Decision**: SwiftUI native app (following MacGuts patterns) + Python mitmproxy daemon backend
-
-- **SwiftUI App**: GUI, firewall management, service database, outcome buttons
-- **Python Daemon**: mitmproxy addons, traffic analysis pipeline, pattern matching
-- **Swift CLI Tool**: Apple Intelligence classifier (FoundationModels framework)
-- **Ollama** (optional): Local LLM fallback for traffic classification
-- Communication: Unix socket / JSON-RPC between Swift app and Python daemon
-
-## Capability Inventory (Revised)
-
-| # | Capability | Priority | Layer | Dependencies | Est. Sessions |
-|---|-----------|----------|-------|-------------|---------------|
-| 1 | Apple Service Database | P0 | Swift | None | 2-3 |
-| 2 | PF Manager | P0 | Swift | None | 2-3 |
-| 3 | ALF Manager | P0 | Swift | None | 1-2 |
-| 4 | Outcome Engine | P0 | Swift | Service DB, PF, ALF | 2-3 |
-| 5 | Telemetry Blocker | P0 | Swift+PF | Service DB, PF | 1-2 |
-| 6 | SwiftUI App Shell | P0 | Swift | MacGuts patterns | 2-3 |
-| 7 | MITM Proxy Daemon | P0 | Python | mitmproxy | 3-4 |
-| 8 | Pattern Matcher | P0 | Python | MITM Proxy | 2-3 |
-| 9 | One-Off Packet Detector | P1 | Python | MITM Proxy | 2 |
-| 10 | AI Analyzer (Apple Intelligence) | P1 | Swift | FoundationModels | 2-3 |
-| 11 | AI Analyzer (Ollama fallback) | P1 | Python | Ollama | 1-2 |
-| 12 | Traffic Dashboard | P1 | Swift | MITM Proxy, Patterns | 2-3 |
-| 13 | Hardening Profiles | P1 | Swift | PF, ALF, Service DB | 1-2 |
-| 14 | User-Intent Detector | P2 | Swift | NSWorkspace, processes | 2-3 |
-| 15 | Drift Monitor | P2 | Swift | PF, ALF | 1-2 |
-| 16 | Alerting | P2 | Swift | Monitor, UserNotifications | 1 |
+| # | Capability | Priority | Layer | Status |
+|---|-----------|----------|-------|--------|
+| 1 | Apple Service Database | P0 | Swift+YAML | Schema done, 5 seeds |
+| 2 | PF Manager | P0 | Swift | Not started |
+| 3 | ALF Manager | P0 | Swift | Not started |
+| 4 | Outcome Engine | P0 | Swift | 119 presets defined |
+| 5 | Telemetry Blocker | P0 | Swift+PF | 20 outcomes defined |
+| 6 | SwiftUI App Shell | P0 | Swift | Not started |
+| 7 | Notification/Ask System | P0 | Swift | Architecture done |
+| 8 | MITM Proxy Daemon | P0 | Python | Not started |
+| 9 | Pattern Matcher | P0 | Python | WAF rules designed |
+| 10 | WAF Continuous Monitor | P1 | Python | Architecture done |
+| 11 | One-Off Packet Detector | P1 | Python | Architecture done |
+| 12 | AI Analyzer (Apple Intelligence) | P1 | Swift | API validated |
+| 13 | AI Analyzer (Ollama) | P1 | Python | Models identified |
+| 14 | Traffic Dashboard | P1 | Swift | Not started |
+| 15 | VPN Manager | P1 | Swift | 18 outcomes defined |
+| 16 | Location Profiles | P1 | Swift | Architecture done |
+| 17 | Hardening Profiles | P2 | Swift | Covered by outcomes |
+| 18 | User-Intent Detector | P2 | Swift | Not started |
+| 19 | Drift Monitor | P2 | Swift | Not started |
+| 20 | Alerting | P2 | Swift | Not started |
+| 21 | Atomic Rule Editor | P0 | Swift | Schema done |
 
 ### Build Order
 
-**Phase 1: Foundation (Swift App + Service DB)**
-1. SwiftUI App Shell (MacGuts-style MVVM, design system)
-2. Apple Service Database (YAML -> Swift models, categories)
-3. PF Manager (pfctl wrapper, actor service)
-4. ALF Manager (socketfilterfw wrapper)
+**Phase 1: Foundation**
+1. SwiftUI App Shell (MacGuts MVVM, design system, sidebar)
+2. Apple Service Database (YAML loader, Swift models, 30+ services)
+3. PF Manager (pfctl actor service)
+4. ALF Manager (socketfilterfw actor service)
 
-**Phase 2: Outcomes + Blocking**
-5. Outcome Engine (compound actions as single buttons)
-6. Telemetry Blocker (service DB -> PF/ALF rules)
+**Phase 2: Core UX**
+5. Outcome Engine (load YAML outcomes, execute step sequences)
+6. Notification/Ask System (banner notifications, auto-block timer)
+7. Atomic Rule Editor (full PF/ALF rule builder UI)
+8. Telemetry Blocker (wire up outcomes to engines)
 
 **Phase 3: Deep Inspection**
-7. MITM Proxy Daemon (mitmproxy + addon pipeline)
-8. Pattern Matcher (PII, telemetry signatures, known exfil patterns)
-9. Proxy <-> App communication (Unix socket / JSON-RPC)
+9. MITM Proxy Daemon (mitmproxy addon pipeline)
+10. Pattern Matcher (WAF rules, PII detection, attack vectors)
+11. Proxy <-> App IPC (Unix socket, JSON-RPC)
 
 **Phase 4: Intelligence**
-10. AI Analyzer — Apple Intelligence (FoundationModels)
-11. AI Analyzer — Ollama fallback (Gemma 3 4B or Phi-4 Mini)
-12. One-Off Packet Detector (frequency/anomaly analysis)
-13. Traffic Dashboard (live traffic view with service attribution)
+12. AI Analyzer — Apple Intelligence
+13. AI Analyzer — Ollama fallback
+14. One-Off Packet Detector
+15. WAF Continuous Monitor
+16. Traffic Dashboard
 
-**Phase 5: Polish**
-14. Hardening Profiles (minimal / standard / paranoid)
-15. User-Intent Detector
-16. Drift Monitor + Alerting
+**Phase 5: Place-Aware**
+17. Location Profiles (Wi-Fi/BT/gateway fingerprinting)
+18. Auto-detect location and switch profiles
+19. Static IP / DHCP per place
+20. VPN Manager (auto-connect per place)
 
-## Lunation 1 (Current)
+**Phase 6: Polish**
+21. Hardening Profiles
+22. User-Intent Detector
+23. Drift Monitor + Alerting
 
-- [ ] **SwiftUI App Shell** — Build 1-4
-  - [ ] Create Swift Package with macOS 15+ target
-  - [ ] Port MacGuts design system (DS namespace, DesignSystem.swift)
-  - [ ] Implement NavigationSplitView with icon sidebar
-  - [ ] Create animated dashboard placeholder
+## Lunation 1 — Ready to Build
+
+- [ ] **SwiftUI App Shell**
+  - [ ] Create Swift Package (macOS 15+)
+  - [ ] Port MacGuts design system (DS namespace)
+  - [ ] NavigationSplitView + icon sidebar
   - [ ] Command palette skeleton
-  - [ ] Verify build
-- [ ] **Apple Service Database** — Build 1-4
-  - [ ] Finalize YAML schema for service definitions
-  - [ ] Catalog 30+ core macOS services with network needs
-  - [ ] Swift service loader (reads YAML, produces typed models)
-  - [ ] Category filtering: essential / telemetry / optional / user-app
-  - [ ] Service browser view with search and category filters
-- [ ] **PF Manager** — Build 1-2
-  - [ ] Actor-based PfctlService (extend MacGuts pattern)
-  - [ ] Parse rules, states, info from pfctl output
-  - [ ] FirewallPreset outcomes (reuse + extend MacGuts presets)
-
-## Local LLM Options for Traffic Analysis
-
-| Model | Params | Disk | RAM | Speed | Quality | Notes |
-|-------|--------|------|-----|-------|---------|-------|
-| Llama 3.2 3B | 3B | ~2 GB | 8 GB | Fast | Good | Smallest viable |
-| Gemma 3 4B | 4B | ~3 GB | 8 GB | Fast | Better | Best balance |
-| Phi-4 Mini | ~4B | ~2.5 GB | 8 GB | Fast | Good | Strong reasoning |
-| Qwen3 8B | 8B | ~5 GB | 12 GB | Medium | Best | If RAM allows |
-| Apple Intelligence | ? | Built-in | Built-in | Fast | Good | Free, needs enabling |
-
-**Recommendation**: Ship with Gemma 3 4B as default Ollama model. Apple Intelligence as primary when available. Pattern matching as always-available fallback.
+  - [ ] Outcome card grid view
+  - [ ] Status bar with firewall state
+- [ ] **Apple Service Database**
+  - [ ] Expand to 30+ services (full macOS daemon catalog)
+  - [ ] Swift YAML loader
+  - [ ] Service browser view with category filters
+- [ ] **PF + ALF Managers**
+  - [ ] Actor-based services (follow MacGuts PfctlService pattern)
+  - [ ] Parse rules, states, info
+  - [ ] Outcome execution engine (run outcome steps)
