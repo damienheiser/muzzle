@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# Local configs with real network data
+local/
+*.local.yaml
+*.local.yml
+*.local.json
+
+# Firewall backups (may contain real rules)
+backups/
+*.rules.bak
+*.conf.bak
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# macOS
+.DS_Store
+
+# Environment / secrets
+.env
+.env.*
+
+# Session artifacts
+.claude/sessions/
+.claude/trash/
+.claude/diffs/
