@@ -19,6 +19,13 @@ Source of truth for all work items.
 - [x] Design location profiles (place-aware auto-switching with static/DHCP per location)
 - [x] Full outcome schema with options, parameters, conditionals, composites
 - [x] VPN tooling design (ZeroTier, WireGuard, Tailscale, OpenVPN + controllers)
+- [x] Network ad blocker architecture (DNS-level + HTTP proxy blocking, Bloom filter)
+- [x] Custom block page (light/dark, unblock controls, stats, noscript fallback)
+- [x] Blocklist sources config (13 public lists, ~500K domains)
+- [x] Browser extensions — shared core (API client, popup, background worker, content script)
+- [x] Browser extensions — Chrome/Firefox manifests (Manifest V3)
+- [x] Browser extensions — Safari build guide
+- [x] Ad blocker outcome presets (8 presets: enable/disable, conservative/aggressive, malware-only, social block)
 
 ## Capability Inventory (Final)
 
@@ -45,6 +52,8 @@ Source of truth for all work items.
 | 19 | Drift Monitor | P2 | Swift | Not started |
 | 20 | Alerting | P2 | Swift | Not started |
 | 21 | Atomic Rule Editor | P0 | Swift | Schema done |
+| 22 | Network Ad Blocker | P1 | Python+Swift | Architecture done, block page + lists done |
+| 23 | Browser Extensions | P1 | JS | Shared core + Chrome/Firefox/Safari done |
 
 ### Build Order
 
@@ -72,16 +81,18 @@ Source of truth for all work items.
 15. WAF Continuous Monitor
 16. Traffic Dashboard
 
-**Phase 5: Place-Aware**
+**Phase 5: Place-Aware + Network**
 17. Location Profiles (Wi-Fi/BT/gateway fingerprinting)
 18. Auto-detect location and switch profiles
 19. Static IP / DHCP per place
 20. VPN Manager (auto-connect per place)
+21. Network Ad Blocker (DNS blocking daemon, Bloom filter, list updater)
+22. Browser Extensions (package + distribute shared core)
 
 **Phase 6: Polish**
-21. Hardening Profiles
-22. User-Intent Detector
-23. Drift Monitor + Alerting
+23. Hardening Profiles
+24. User-Intent Detector
+25. Drift Monitor + Alerting
 
 ## Lunation 1 — Ready to Build
 
