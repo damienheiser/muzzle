@@ -1,0 +1,287 @@
+# Location — macOS Network Location Integration
+# Leverage the built-in Network Locations system to tie firewall profiles to physical locations.
+#
+# macOS Network Locations (via networksetup -listlocations) allow different network
+# configurations (DNS, proxy, interface priority) per location. mfwa extends this by
+# binding firewall outcomes, VPN connections, and WAF sensitivity to each location.
+
+- name: Create Home Location
+  icon: house.fill
+  category: location
+  subcategory: network_locations
+  risk: low
+  reversible: true
+  description: Create a "Home" network location with relaxed firewall settings and trusted network config.
+  options:
+    - key: location_name
+      label: Location Name
+      type: text
+      default: "Home"
+    - key: trust_local
+      label: Trust Local Network
+      type: toggle
+      default: true
+      description: Allow all local network traffic (mDNS, AirDrop, printers)
+    - key: block_telemetry
+      label: Block Telemetry
+      type: toggle
+      default: true
+    - key: vpn_connect
+      label: Auto-Connect VPN
+      type: picker
+      default: none
+      options:
+        - value: none
+          label: No VPN
+        - value: zerotier
+          label: ZeroTier
+        - value: wireguard
+          label: WireGuard
+        - value: tailscale
+          label: Tailscale
+    - key: waf_level
+      label: WAF Sensitivity
+      type: picker
+      default: standard
+      options:
+        - value: relaxed
+          label: Relaxed
+        - value: standard
+          label: Standard
+        - value: aggressive
+          label: Aggressive
+  steps:
+    - type: network_location
+      action: create
+      name: "{{location_name}}"
+    - type: network_location
+      action: switch
+      name: "{{location_name}}"
+    - type: conditional
+      if: "{{trust_local}}"
+      steps:
+        - type: pf_rule
+          action: pass
+          direction: both
+          target: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+    - type: conditional
+      if: "{{block_telemetry}}"
+      steps:
+        - type: composite
+          include: ["telemetry/apple/Block All Apple Telemetry"]
+
+- name: Create Work Location
+  icon: briefcase.fill
+  category: location
+  subcategory: network_locations
+  risk: low
+  reversible: true
+  description: Create a "Work" location with moderate security, social media blocking, and VPN auto-connect.
+  options:
+    - key: location_name
+      label: Location Name
+      type: text
+      default: "Work"
+    - key: block_social
+      label: Block Social Media
+      type: toggle
+      default: true
+    - key: block_streaming
+      label: Block Streaming
+      type: toggle
+      default: false
+    - key: require_vpn
+      label: Require VPN
+      type: toggle
+      default: false
+    - key: vpn_type
+      label: VPN Provider
+      type: picker
+      default: tailscale
+      options:
+        - value: zerotier
+          label: ZeroTier
+        - value: wireguard
+          label: WireGuard
+        - value: tailscale
+          label: Tailscale
+  steps:
+    - type: network_location
+      action: create
+      name: "{{location_name}}"
+    - type: network_location
+      action: switch
+      name: "{{location_name}}"
+    - type: composite
+      include: ["telemetry/apple/Block All Apple Telemetry"]
+    - type: conditional
+      if: "{{block_social}}"
+      steps:
+        - type: pf_block_destinations
+          destinations:
+            - "*.facebook.com"
+            - "*.instagram.com"
+            - "*.tiktok.com"
+            - "*.twitter.com"
+            - "*.x.com"
+            - "*.reddit.com"
+
+- name: Create Coffee Shop Location
+  icon: cup.and.saucer.fill
+  category: location
+  subcategory: network_locations
+  risk: low
+  reversible: true
+  description: Create a hardened "Coffee Shop" location for untrusted public Wi-Fi.
+  options:
+    - key: location_name
+      label: Location Name
+      type: text
+      default: "Coffee Shop"
+    - key: force_vpn
+      label: Require VPN (kill switch)
+      type: toggle
+      default: true
+    - key: vpn_type
+      label: VPN Provider
+      type: picker
+      default: wireguard
+      options:
+        - value: zerotier
+          label: ZeroTier
+        - value: wireguard
+          label: WireGuard
+        - value: tailscale
+          label: Tailscale
+  steps:
+    - type: network_location
+      action: create
+      name: "{{location_name}}"
+    - type: network_location
+      action: switch
+      name: "{{location_name}}"
+    - type: alf_setting
+      key: stealthmode
+      value: true
+    - type: pf_rule
+      action: block
+      direction: in
+      target: all
+    - type: pf_rule
+      action: block
+      direction: both
+      proto: udp
+      port: 5353
+      note: No mDNS on untrusted network
+    - type: pf_rule
+      action: block
+      direction: in
+      proto: icmp
+    - type: composite
+      include: ["telemetry/apple/Nuclear Telemetry Kill"]
+
+- name: Create Travel Location
+  icon: airplane
+  category: location
+  subcategory: network_locations
+  risk: low
+  reversible: true
+  description: Maximum security for hotel/airport Wi-Fi. VPN required, stealth mode, minimal exposure.
+  options:
+    - key: location_name
+      label: Location Name
+      type: text
+      default: "Travel"
+    - key: vpn_type
+      label: VPN Provider
+      type: picker
+      default: wireguard
+      options:
+        - value: zerotier
+          label: ZeroTier
+        - value: wireguard
+          label: WireGuard
+        - value: tailscale
+          label: Tailscale
+    - key: dns_over_https
+      label: Force DNS over HTTPS
+      type: toggle
+      default: true
+    - key: block_captive_after
+      label: Block Captive Portal After Auth
+      type: toggle
+      default: true
+      description: After authenticating to a captive portal, re-enable VPN kill switch
+  steps:
+    - type: network_location
+      action: create
+      name: "{{location_name}}"
+    - type: network_location
+      action: switch
+      name: "{{location_name}}"
+    - type: alf_setting
+      key: stealthmode
+      value: true
+    - type: composite
+      include: ["telemetry/apple/Nuclear Telemetry Kill"]
+    - type: composite
+      include: ["telemetry/third-party/Block All Third-Party Telemetry"]
+
+- name: Switch Network Location
+  icon: arrow.triangle.2.circlepath
+  category: location
+  subcategory: network_locations
+  risk: low
+  reversible: true
+  description: Switch to an existing macOS Network Location and apply its bound firewall profile.
+  parameters:
+    - name: location_name
+      type: choice
+      label: Select Location
+      options_from: "networksetup -listlocations"
+  steps:
+    - type: network_location
+      action: switch
+      name: "{{location_name}}"
+    - type: profile_apply
+      source: location
+      name: "{{location_name}}"
+
+- name: Auto-Detect Location
+  icon: location.circle.fill
+  category: location
+  subcategory: network_locations
+  risk: safe
+  reversible: true
+  description: Automatically detect which location you're at based on network (SSID, gateway, DNS) and apply the matching profile.
+  warning: null
+  default_policy: open
+  options:
+    - key: detection_method
+      label: Detection Method
+      type: picker
+      default: ssid
+      options:
+        - value: ssid
+          label: Wi-Fi SSID
+          description: Match by connected Wi-Fi network name
+        - value: gateway
+          label: Gateway MAC
+          description: Match by router MAC address (more reliable)
+        - value: dns
+          label: DNS Server
+          description: Match by assigned DNS server
+    - key: fallback_location
+      label: Fallback (Unknown Network)
+      type: text
+      default: "Coffee Shop"
+      description: Which location profile to use on unknown networks
+  steps:
+    - type: location_autodetect
+      method: "{{detection_method}}"
+      fallback: "{{fallback_location}}"
+      bindings:
+        # Configured per-user in local settings (not committed):
+        # ssid: "MyHomeWiFi" -> location: "Home"
+        # ssid: "CorpNet" -> location: "Work"
+        # default -> location: "Coffee Shop"

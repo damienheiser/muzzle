@@ -1,0 +1,364 @@
+# VPN — Connection Management and Kill Switches
+# Install, connect, manage VPN overlays and private networks
+
+# ============================================================
+# ZeroTier
+# ============================================================
+
+- name: Install ZeroTier
+  icon: network.badge.shield.half.filled
+  category: vpn
+  subcategory: zerotier
+  risk: low
+  reversible: true
+  description: Install ZeroTier One via Homebrew and enable the system service.
+  warning: Installs a system service that runs at login.
+  default_policy: ask
+  steps:
+    - type: shell
+      command: brew install --cask zerotier-one
+      requires: brew
+    - type: alf_allow
+      service: zerotier-one
+
+- name: Join ZeroTier Network
+  icon: arrow.right.circle.fill
+  category: vpn
+  subcategory: zerotier
+  risk: low
+  reversible: true
+  description: Join a ZeroTier network by ID.
+  warning: null
+  parameters:
+    - name: network_id
+      type: text_input
+      label: ZeroTier Network ID (16 hex chars)
+      validation: "^[0-9a-fA-F]{16}$"
+  steps:
+    - type: shell
+      command: "sudo zerotier-cli join {{network_id}}"
+    - type: alf_allow
+      service: zerotier-one
+
+- name: Leave ZeroTier Network
+  icon: arrow.left.circle.fill
+  category: vpn
+  subcategory: zerotier
+  risk: low
+  reversible: true
+  description: Leave a ZeroTier network.
+  parameters:
+    - name: network_id
+      type: text_input
+      label: ZeroTier Network ID to leave
+  steps:
+    - type: shell
+      command: "sudo zerotier-cli leave {{network_id}}"
+
+- name: Setup ZeroTier Controller
+  icon: server.rack
+  category: vpn
+  subcategory: zerotier
+  risk: medium
+  reversible: true
+  description: Configure this Mac as a ZeroTier network controller with a new network.
+  warning: Creates a new ZeroTier network that you control. Other devices can join it.
+  default_policy: ask
+  options:
+    - key: network_name
+      label: Network Name
+      type: text
+      default: "mfwa-network"
+    - key: ip_range
+      label: IP Assignment Range
+      type: picker
+      default: "10.147.17.0/24"
+      options:
+        - value: "10.147.17.0/24"
+          label: "10.147.17.0/24 (default)"
+        - value: "10.244.0.0/16"
+          label: "10.244.0.0/16 (large)"
+        - value: "172.27.0.0/16"
+          label: "172.27.0.0/16 (alt)"
+    - key: enable_ipv6
+      label: Enable IPv6
+      type: toggle
+      default: false
+    - key: private_network
+      label: Private (require authorization)
+      type: toggle
+      default: true
+  steps:
+    - type: shell
+      command: "curl -s http://localhost:9993/controller/network/$(sudo zerotier-cli info | cut -d' ' -f3)______ -X POST -d '{}' -H 'X-ZT1-AUTH: $(sudo cat /var/lib/zerotier-one/authtoken.secret)'"
+      note: Creates network via local controller API
+    - type: alf_allow
+      service: zerotier-one
+
+- name: ZeroTier Kill Switch
+  icon: lock.icloud.fill
+  category: vpn
+  subcategory: zerotier
+  risk: high
+  reversible: true
+  description: Route all traffic through ZeroTier. If ZeroTier disconnects, all internet stops.
+  warning: Internet only works through ZeroTier. Disconnecting ZeroTier = no internet.
+  default_policy: ask
+  steps:
+    - type: pf_rule
+      action: block
+      direction: out
+      target: all
+    - type: pf_rule
+      action: pass
+      interface: lo0
+      direction: both
+    - type: pf_rule
+      action: pass
+      interface: zt+
+      direction: both
+      note: ZeroTier virtual interfaces
+    - type: pf_rule
+      action: pass
+      direction: out
+      proto: udp
+      port: 9993
+      note: ZeroTier protocol port
+
+# ============================================================
+# WireGuard
+# ============================================================
+
+- name: Install WireGuard
+  icon: lock.shield.fill
+  category: vpn
+  subcategory: wireguard
+  risk: low
+  reversible: true
+  description: Install WireGuard tools via Homebrew.
+  steps:
+    - type: shell
+      command: brew install wireguard-tools
+
+- name: Connect WireGuard
+  icon: arrow.right.circle.fill
+  category: vpn
+  subcategory: wireguard
+  risk: low
+  reversible: true
+  description: Bring up a WireGuard tunnel from a config file.
+  parameters:
+    - name: config_name
+      type: text_input
+      label: Config name (in /etc/wireguard/)
+      default: wg0
+  steps:
+    - type: shell
+      command: "sudo wg-quick up {{config_name}}"
+
+- name: Disconnect WireGuard
+  icon: arrow.left.circle.fill
+  category: vpn
+  subcategory: wireguard
+  risk: low
+  reversible: true
+  description: Bring down a WireGuard tunnel.
+  parameters:
+    - name: config_name
+      type: text_input
+      label: Config name
+      default: wg0
+  steps:
+    - type: shell
+      command: "sudo wg-quick down {{config_name}}"
+
+- name: WireGuard Kill Switch
+  icon: lock.shield.fill
+  category: vpn
+  subcategory: wireguard
+  risk: high
+  reversible: true
+  description: Route all traffic through WireGuard. If tunnel drops, all internet stops.
+  warning: Internet only works through WireGuard.
+  default_policy: ask
+  options:
+    - key: wg_interface
+      label: WireGuard Interface
+      type: text
+      default: utun4
+    - key: wg_endpoint_port
+      label: WireGuard Endpoint Port
+      type: text
+      default: "51820"
+  steps:
+    - type: pf_rule
+      action: block
+      direction: out
+      target: all
+    - type: pf_rule
+      action: pass
+      interface: lo0
+      direction: both
+    - type: pf_rule
+      action: pass
+      interface: "{{wg_interface}}"
+      direction: both
+    - type: pf_rule
+      action: pass
+      direction: out
+      proto: udp
+      port: "{{wg_endpoint_port}}"
+      note: WireGuard handshake
+
+# ============================================================
+# Tailscale
+# ============================================================
+
+- name: Install Tailscale
+  icon: point.3.connected.trianglepath.dotted
+  category: vpn
+  subcategory: tailscale
+  risk: low
+  reversible: true
+  description: Install Tailscale via Homebrew.
+  steps:
+    - type: shell
+      command: brew install --cask tailscale
+    - type: alf_allow
+      service: Tailscale
+
+- name: Connect Tailscale
+  icon: arrow.right.circle.fill
+  category: vpn
+  subcategory: tailscale
+  risk: low
+  reversible: true
+  description: Start Tailscale and authenticate.
+  steps:
+    - type: shell
+      command: "sudo tailscale up"
+
+- name: Tailscale Exit Node
+  icon: arrow.triangle.turn.up.right.diamond.fill
+  category: vpn
+  subcategory: tailscale
+  risk: medium
+  reversible: true
+  description: Route all internet traffic through a Tailscale exit node.
+  parameters:
+    - name: exit_node
+      type: text_input
+      label: Exit node hostname or IP
+  steps:
+    - type: shell
+      command: "sudo tailscale up --exit-node={{exit_node}}"
+
+- name: Tailscale Kill Switch
+  icon: lock.shield.fill
+  category: vpn
+  subcategory: tailscale
+  risk: high
+  reversible: true
+  description: Route all traffic through Tailscale. If disconnected, no internet.
+  warning: Internet only works through Tailscale.
+  default_policy: ask
+  steps:
+    - type: pf_rule
+      action: block
+      direction: out
+      target: all
+    - type: pf_rule
+      action: pass
+      interface: lo0
+      direction: both
+    - type: pf_rule
+      action: pass
+      interface: utun+
+      direction: both
+      note: Tailscale tunnel interfaces
+    - type: pf_rule
+      action: pass
+      direction: out
+      proto: udp
+      port: 41641
+      note: Tailscale direct connection port
+
+- name: Disconnect Tailscale
+  icon: arrow.left.circle.fill
+  category: vpn
+  subcategory: tailscale
+  risk: low
+  reversible: true
+  description: Disconnect from Tailscale network.
+  steps:
+    - type: shell
+      command: "sudo tailscale down"
+
+# ============================================================
+# OpenVPN
+# ============================================================
+
+- name: Install OpenVPN
+  icon: network.badge.shield.half.filled
+  category: vpn
+  subcategory: openvpn
+  risk: low
+  reversible: true
+  description: Install OpenVPN via Homebrew.
+  steps:
+    - type: shell
+      command: brew install openvpn
+
+- name: Connect OpenVPN
+  icon: arrow.right.circle.fill
+  category: vpn
+  subcategory: openvpn
+  risk: low
+  reversible: true
+  description: Connect to an OpenVPN server using a config file.
+  parameters:
+    - name: config_path
+      type: file_picker
+      label: OpenVPN config file (.ovpn)
+      filter: "*.ovpn"
+  steps:
+    - type: shell
+      command: "sudo openvpn --config {{config_path}} --daemon"
+
+# ============================================================
+# Multi-VPN
+# ============================================================
+
+- name: VPN Status Dashboard
+  icon: chart.bar.doc.horizontal.fill
+  category: vpn
+  subcategory: management
+  risk: safe
+  reversible: true
+  description: Show status of all VPN connections (ZeroTier, WireGuard, Tailscale, OpenVPN).
+  steps:
+    - type: vpn_status
+      check:
+        - zerotier
+        - wireguard
+        - tailscale
+        - openvpn
+
+- name: Disconnect All VPNs
+  icon: xmark.circle.fill
+  category: vpn
+  subcategory: management
+  risk: medium
+  reversible: true
+  description: Disconnect from all active VPN connections.
+  warning: All VPN tunnels will be torn down.
+  default_policy: ask
+  steps:
+    - type: shell
+      command: "sudo zerotier-cli listnetworks 2>/dev/null | tail -n+2 | awk '{print $3}' | xargs -I{} sudo zerotier-cli leave {} 2>/dev/null; true"
+    - type: shell
+      command: "sudo wg show interfaces 2>/dev/null | xargs -I{} sudo wg-quick down {} 2>/dev/null; true"
+    - type: shell
+      command: "sudo tailscale down 2>/dev/null; true"
+    - type: shell
+      command: "sudo killall openvpn 2>/dev/null; true"

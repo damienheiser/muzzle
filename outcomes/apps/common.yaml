@@ -1,0 +1,168 @@
+# Apps — Per-Application Outcomes
+# Control specific third-party applications
+
+- name: Allow Browsers Only
+  icon: globe
+  category: apps
+  subcategory: common
+  risk: medium
+  reversible: true
+  description: Block all network access except web browsers (Safari, Chrome, Firefox, Arc, Brave).
+  warning: Everything except web browsing stops. No email clients, no chat, no sync.
+  default_policy: ask
+  steps:
+    - type: alf_setting
+      key: blockall
+      value: true
+    - type: alf_allow
+      service: Safari
+    - type: alf_allow
+      service: "Google Chrome"
+    - type: alf_allow
+      service: Firefox
+    - type: alf_allow
+      service: Arc
+    - type: alf_allow
+      service: "Brave Browser"
+    - type: pf_rule
+      action: pass
+      direction: out
+      proto: [tcp, udp]
+      port: 53
+    - type: pf_rule
+      action: pass
+      direction: out
+      proto: tcp
+      port: [80, 443]
+
+- name: Block Zoom Telemetry
+  icon: video.slash.fill
+  category: apps
+  subcategory: common
+  risk: low
+  reversible: true
+  description: Allow Zoom meetings but block its analytics and telemetry.
+  warning: Zoom calls work. Only tracking is blocked.
+  default_policy: open
+  steps:
+    - type: pf_block_destinations
+      destinations:
+        - "*.zoom.us/telemetry"
+        - "logfiles.zoom.us"
+        - "us04log.zoom.us"
+        - "us05log.zoom.us"
+
+- name: Block Slack Background
+  icon: bubble.left.and.bubble.right.fill
+  category: apps
+  subcategory: common
+  risk: low
+  reversible: true
+  description: Block Slack's background analytics while keeping messaging functional.
+  warning: null
+  default_policy: open
+  steps:
+    - type: pf_block_destinations
+      destinations:
+        - "*.slack.com/beacon"
+        - "*.slack.com/api/telemetry"
+
+- name: Block VS Code Telemetry
+  icon: chevron.left.forwardslash.chevron.right
+  category: apps
+  subcategory: common
+  risk: low
+  reversible: true
+  description: Block VS Code telemetry and extension gallery tracking.
+  warning: Extensions still install. Only usage telemetry blocked.
+  default_policy: open
+  steps:
+    - type: pf_block_destinations
+      destinations:
+        - "dc.services.visualstudio.com"
+        - "*.applicationinsights.azure.com"
+        - "mobile.events.data.microsoft.com"
+        - "vortex.data.microsoft.com"
+
+- name: Block Spotify Tracking
+  icon: music.note.list
+  category: apps
+  subcategory: common
+  risk: low
+  reversible: true
+  description: Block Spotify analytics. Music streaming continues.
+  warning: null
+  default_policy: open
+  steps:
+    - type: pf_block_destinations
+      destinations:
+        - "*.adsystem.spotify.com"
+        - "pixel.spotify.com"
+        - "*.analytics.spotify.com"
+
+- name: Block 1Password Telemetry
+  icon: key.fill
+  category: apps
+  subcategory: common
+  risk: low
+  reversible: true
+  description: Block 1Password analytics. Sync and autofill continue.
+  warning: null
+  default_policy: open
+  steps:
+    - type: pf_block_destinations
+      destinations:
+        - "*.1passwordservices.com/analytics"
+        - "events.1password.com"
+
+- name: Block Docker Desktop Phone Home
+  icon: shippingbox.fill
+  category: apps
+  subcategory: common
+  risk: low
+  reversible: true
+  description: Block Docker Desktop telemetry and update checks. Docker engine works fine.
+  warning: No auto-update notifications.
+  default_policy: open
+  steps:
+    - type: pf_block_destinations
+      destinations:
+        - "*.docker.com/telemetry"
+        - "desktop.docker.com"
+        - "notify.bugsnag.com"
+        - "sessions.bugsnag.com"
+
+- name: Block JetBrains Telemetry
+  icon: wrench.and.screwdriver.fill
+  category: apps
+  subcategory: common
+  risk: low
+  reversible: true
+  description: Block JetBrains IDE telemetry. License check and plugin updates still work.
+  warning: null
+  default_policy: open
+  steps:
+    - type: pf_block_destinations
+      destinations:
+        - "*.ec.jetbrains.com"
+        - "resources.jetbrains.com"
+
+- name: Block All App Telemetry
+  icon: app.badge.fill
+  category: apps
+  subcategory: common
+  risk: low
+  reversible: true
+  description: Block telemetry from all known common applications at once.
+  warning: null
+  default_policy: open
+  steps:
+    - type: composite
+      include:
+        - "apps/common/Block Zoom Telemetry"
+        - "apps/common/Block Slack Background"
+        - "apps/common/Block VS Code Telemetry"
+        - "apps/common/Block Spotify Tracking"
+        - "apps/common/Block 1Password Telemetry"
+        - "apps/common/Block Docker Desktop Phone Home"
+        - "apps/common/Block JetBrains Telemetry"

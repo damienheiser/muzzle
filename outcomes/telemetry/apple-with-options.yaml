@@ -1,0 +1,112 @@
+# Example: Outcome with Options (Tweakable Settings)
+# Shows how outcomes can be customized per user preference
+
+- name: Smart Telemetry Block
+  icon: eye.slash.fill
+  category: telemetry
+  subcategory: apple
+  risk: medium
+  reversible: true
+  description: Intelligently block Apple telemetry with customizable aggressiveness.
+  warning: Adjust options to your comfort level. More blocking = more privacy but some features may degrade.
+  default_policy: open
+
+  options:
+    - key: block_diagnostics
+      label: Block Diagnostics
+      type: toggle
+      default: true
+      description: Block crash reports and diagnostics uploads
+      affects_steps: [0]
+
+    - key: block_analytics
+      label: Block Analytics
+      type: toggle
+      default: true
+      description: Block usage analytics and metrics
+      affects_steps: [1]
+
+    - key: block_advertising
+      label: Block Advertising
+      type: toggle
+      default: true
+      description: Block ad attribution and personalized ads
+      affects_steps: [2]
+
+    - key: block_siri_data
+      label: Block Siri Data Collection
+      type: toggle
+      default: true
+      description: Block Siri audio/text analytics
+      affects_steps: [3]
+
+    - key: block_spotlight_suggestions
+      label: Block Spotlight Suggestions
+      type: toggle
+      default: false
+      description: Block Spotlight from sending queries to Apple
+      affects_steps: [4]
+
+    - key: block_location_reporting
+      label: Block Location Reporting
+      type: toggle
+      default: false
+      description: Block Find My and location network reporting
+      affects_steps: [5]
+
+    - key: block_apple_intelligence_telemetry
+      label: Block Apple Intelligence Telemetry
+      type: toggle
+      default: true
+      description: Block AI usage reporting (on-device AI still works)
+      affects_steps: [6]
+
+    - key: aggressiveness
+      label: Blocking Level
+      type: picker
+      default: standard
+      options:
+        - value: minimal
+          label: Minimal
+          description: Block only diagnostics and crash reports
+        - value: standard
+          label: Standard
+          description: Block diagnostics, analytics, and ads
+        - value: aggressive
+          label: Aggressive
+          description: Block everything including Spotlight and location
+      description: Overall aggressiveness of telemetry blocking
+
+  steps:
+    # Step 0: Diagnostics (toggled by block_diagnostics)
+    - type: alf_block
+      service: diagnosticd
+      conditional: "{{block_diagnostics}}"
+    # Step 1: Analytics (toggled by block_analytics)
+    - type: alf_block
+      service: analyticsd
+      conditional: "{{block_analytics}}"
+    # Step 2: Advertising (toggled by block_advertising)
+    - type: pf_block_destinations
+      conditional: "{{block_advertising}}"
+      destinations:
+        - "*.iadsdk.apple.com"
+        - "api-adservices.apple.com"
+    # Step 3: Siri (toggled by block_siri_data)
+    - type: alf_block
+      service: assistantd
+      conditional: "{{block_siri_data}}"
+    # Step 4: Spotlight (toggled by block_spotlight_suggestions)
+    - type: pf_block_destinations
+      conditional: "{{block_spotlight_suggestions}}"
+      destinations:
+        - "*.smoot.apple.com"
+    # Step 5: Location (toggled by block_location_reporting)
+    - type: alf_block
+      service: locationd
+      conditional: "{{block_location_reporting}}"
+    # Step 6: Apple Intelligence (toggled by block_apple_intelligence_telemetry)
+    - type: pf_block_destinations
+      conditional: "{{block_apple_intelligence_telemetry}}"
+      destinations:
+        - "*.apple-intelligence.apple.com"

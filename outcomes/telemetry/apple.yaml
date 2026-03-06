@@ -1,0 +1,226 @@
+# Telemetry — Apple Telemetry Outcomes
+# Block Apple's data collection without breaking core services
+
+- name: Block All Apple Telemetry
+  icon: eye.slash.fill
+  category: telemetry
+  subcategory: apple
+  risk: medium
+  reversible: true
+  description: Block all known Apple diagnostics, analytics, and telemetry endpoints.
+  warning: May affect personalized suggestions. Core services (iCloud, App Store) remain functional.
+  default_policy: open
+  steps:
+    - type: alf_block
+      service: diagnosticd
+    - type: alf_block
+      service: analyticsd
+    - type: pf_block_destinations
+      destinations:
+        - "*.diagnostics.apple.com"
+        - "*.xp.apple.com"
+        - "*.metrics.apple.com"
+        - "*.iadsdk.apple.com"
+        - "xp.apple.com"
+        - "metrics.apple.com"
+        - "pancake.apple.com"
+        - "api-adservices.apple.com"
+        - "books-analytics-events.apple.com"
+        - "weather-analytics-events.apple.com"
+        - "notes-analytics-events.apple.com"
+        - "stocks-analytics-events.apple.com"
+
+- name: Block Apple Advertising
+  icon: megaphone.fill
+  category: telemetry
+  subcategory: apple
+  risk: low
+  reversible: true
+  description: Block Apple's ad attribution and personalized advertising systems.
+  warning: None. Only affects targeted ad delivery.
+  default_policy: open
+  steps:
+    - type: pf_block_destinations
+      destinations:
+        - "*.iadsdk.apple.com"
+        - "api-adservices.apple.com"
+        - "advertising.apple.com"
+        - "iad.apple.com"
+        - "iadsdk.apple.com"
+        - "banners.itunes.apple.com"
+
+- name: Block Siri Data Collection
+  icon: waveform.circle.fill
+  category: telemetry
+  subcategory: apple
+  risk: medium
+  reversible: true
+  description: Block Siri audio/text analytics and suggestion uploads.
+  warning: Siri will still work locally but won't improve from your usage.
+  default_policy: open
+  steps:
+    - type: alf_block
+      service: assistantd
+    - type: pf_block_destinations
+      destinations:
+        - "guzzoni.apple.com"
+        - "*.siri.apple.com"
+        - "dejavu.apple.com"
+        - "swallow.apple.com"
+        - "cf.siri.apple.com"
+
+- name: Block Spotlight Suggestions
+  icon: magnifyingglass.circle.fill
+  category: telemetry
+  subcategory: apple
+  risk: low
+  reversible: true
+  description: Block Spotlight from sending search queries to Apple for suggestions.
+  warning: Spotlight still works for local files. Web/Siri suggestions disappear.
+  default_policy: open
+  steps:
+    - type: pf_block_destinations
+      destinations:
+        - "*.smoot.apple.com"
+        - "api-glb-usw2c.smoot.apple.com"
+        - "bag.itunes.apple.com"
+
+- name: Block Apple Maps Telemetry
+  icon: map.circle.fill
+  category: telemetry
+  subcategory: apple
+  risk: low
+  reversible: true
+  description: Block Maps usage analytics. Navigation still works.
+  warning: Maps directions work. Only usage pattern reporting is blocked.
+  default_policy: open
+  steps:
+    - type: pf_block_destinations
+      destinations:
+        - "*.ls.apple.com"
+        - "collector.apple.com"
+        - "gateway.icloud.com"
+
+- name: Block Apple Intelligence Telemetry
+  icon: brain.head.profile.fill
+  category: telemetry
+  subcategory: apple
+  risk: low
+  reversible: true
+  description: Block Apple Intelligence usage reporting while keeping on-device AI functional.
+  warning: On-device AI features continue working. Only usage telemetry is blocked.
+  default_policy: open
+  steps:
+    - type: pf_block_destinations
+      destinations:
+        - "*.apple-intelligence.apple.com"
+        - "apple-intelligence-reporting.apple.com"
+    - type: alf_block
+      service: AppleIntelligenceReporting
+
+- name: Block Crash Reporter
+  icon: exclamationmark.triangle.fill
+  category: telemetry
+  subcategory: apple
+  risk: low
+  reversible: true
+  description: Prevent crash reports from being uploaded to Apple.
+  warning: None. Crashes are still logged locally.
+  default_policy: open
+  steps:
+    - type: alf_block
+      service: ReportCrash
+    - type: alf_block
+      service: SubmitDiagInfo
+    - type: pf_block_destinations
+      destinations:
+        - "radarsubmissions.apple.com"
+        - "*.radarsubmissions.apple.com"
+
+- name: Block Device Enrollment Check
+  icon: building.2.fill
+  category: telemetry
+  subcategory: apple
+  risk: medium
+  reversible: true
+  description: Block the MDM device enrollment check-in.
+  warning: Only relevant if NOT enrolled in enterprise MDM. Safe for personal Macs.
+  default_policy: ask
+  steps:
+    - type: pf_block_destinations
+      destinations:
+        - "iprofiles.apple.com"
+        - "deviceenrollment.apple.com"
+        - "mdmenrollment.apple.com"
+        - "albert.apple.com"
+
+- name: Block Find My Reporting
+  icon: location.slash.fill
+  category: telemetry
+  subcategory: apple
+  risk: high
+  reversible: true
+  description: Block Find My network location reporting (your Mac stops participating in finding other devices).
+  warning: Your Mac won't be findable if lost. Other people's devices won't benefit from your Mac's location.
+  default_policy: ask
+  steps:
+    - type: pf_block_destinations
+      destinations:
+        - "*.icloud.com/fmf"
+        - "*.icloud.com/fmip"
+        - "p*-fmf.icloud.com"
+        - "p*-fmip.icloud.com"
+
+- name: Nuclear Telemetry Kill
+  icon: radiation
+  category: telemetry
+  subcategory: apple
+  risk: high
+  reversible: true
+  description: Block EVERY known Apple telemetry, analytics, advertising, and reporting endpoint.
+  warning: Some Apple features may degrade. This is the most aggressive telemetry blocking possible.
+  default_policy: ask
+  steps:
+    - type: alf_block
+      service: diagnosticd
+    - type: alf_block
+      service: analyticsd
+    - type: alf_block
+      service: ReportCrash
+    - type: alf_block
+      service: SubmitDiagInfo
+    - type: alf_block
+      service: assistantd
+    - type: alf_block
+      service: symptomsd
+    - type: alf_block
+      service: AppleIntelligenceReporting
+    - type: pf_block_destinations
+      destinations:
+        - "*.diagnostics.apple.com"
+        - "*.xp.apple.com"
+        - "*.metrics.apple.com"
+        - "*.iadsdk.apple.com"
+        - "xp.apple.com"
+        - "metrics.apple.com"
+        - "pancake.apple.com"
+        - "api-adservices.apple.com"
+        - "*.smoot.apple.com"
+        - "radarsubmissions.apple.com"
+        - "*.radarsubmissions.apple.com"
+        - "guzzoni.apple.com"
+        - "*.siri.apple.com"
+        - "dejavu.apple.com"
+        - "swallow.apple.com"
+        - "books-analytics-events.apple.com"
+        - "weather-analytics-events.apple.com"
+        - "notes-analytics-events.apple.com"
+        - "stocks-analytics-events.apple.com"
+        - "collector.apple.com"
+        - "*.apple-intelligence.apple.com"
+        - "apple-intelligence-reporting.apple.com"
+        - "feedbackws.icloud.com"
+        - "fba.aaplimg.com"
+        - "iad.apple.com"
+        - "iadsdk.apple.com"
+        - "advertising.apple.com"

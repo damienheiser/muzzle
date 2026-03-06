@@ -1,0 +1,264 @@
+# Services — Apple Service Control Outcomes
+# Fine-grained control over individual Apple services
+
+- name: Allow iCloud Only
+  icon: icloud.fill
+  category: services
+  subcategory: apple
+  risk: medium
+  reversible: true
+  description: Block all Apple services except iCloud (Drive, Photos, Keychain, Notes, etc.).
+  warning: App Store, Apple Music, Maps, Siri, and other non-iCloud services stop working.
+  default_policy: ask
+  steps:
+    - type: pf_block_destinations
+      destinations:
+        - "*.apple.com"
+      except:
+        - "*.icloud.com"
+        - "*.icloud-content.com"
+        - "*.apple-cloudkit.com"
+        - "*.cdn-apple.com"
+
+- name: Allow App Store Only
+  icon: bag.fill
+  category: services
+  subcategory: apple
+  risk: medium
+  reversible: true
+  description: Block everything except App Store and software updates.
+  warning: iCloud, iMessage, and most Apple services stop.
+  default_policy: ask
+  steps:
+    - type: pf_allow_destinations
+      destinations:
+        - "*.apps.apple.com"
+        - "*.mzstatic.com"
+        - "*.itunes.apple.com"
+        - "swscan.apple.com"
+        - "swdist.apple.com"
+        - "swcdn.apple.com"
+        - "swdownload.apple.com"
+        - "updates.cdn-apple.com"
+        - "osxapps.itunes.apple.com"
+
+- name: Allow Updates Only
+  icon: arrow.down.app.fill
+  category: services
+  subcategory: apple
+  risk: medium
+  reversible: true
+  description: Only allow Apple software update endpoints. Everything else blocked.
+  warning: Only macOS and app updates work. No browsing, no services.
+  default_policy: ask
+  steps:
+    - type: pf_rule
+      action: block
+      direction: out
+      target: all
+    - type: pf_rule
+      action: pass
+      interface: lo0
+      direction: both
+    - type: pf_rule
+      action: pass
+      direction: out
+      proto: [tcp, udp]
+      port: 53
+    - type: pf_allow_destinations
+      destinations:
+        - "swscan.apple.com"
+        - "swdist.apple.com"
+        - "swcdn.apple.com"
+        - "swdownload.apple.com"
+        - "updates.cdn-apple.com"
+        - "osxapps.itunes.apple.com"
+        - "xp.apple.com"
+
+- name: Kill Siri
+  icon: waveform.slash
+  category: services
+  subcategory: apple
+  risk: medium
+  reversible: true
+  description: Completely block all Siri/assistant network access.
+  warning: Siri, Dictation, and voice-based features stop working.
+  default_policy: open
+  steps:
+    - type: alf_block
+      service: assistantd
+    - type: alf_block
+      service: siriknowledged
+    - type: alf_block
+      service: siriinferenced
+    - type: alf_block
+      service: SiriNCService
+    - type: pf_block_destinations
+      destinations:
+        - "guzzoni.apple.com"
+        - "*.siri.apple.com"
+        - "dejavu.apple.com"
+        - "swallow.apple.com"
+        - "cf.siri.apple.com"
+        - "cf-siri.apple.com"
+
+- name: Kill iMessage
+  icon: message.fill
+  category: services
+  subcategory: apple
+  risk: high
+  reversible: true
+  description: Block iMessage and FaceTime network access entirely.
+  warning: No iMessage, FaceTime, or SMS relay.
+  default_policy: ask
+  steps:
+    - type: alf_block
+      service: IMTransferAgent
+    - type: alf_block
+      service: imagent
+    - type: alf_block
+      service: identityservicesd
+    - type: pf_block_destinations
+      destinations:
+        - "*.ess.apple.com"
+        - "*.push.apple.com"
+        - "courier.push.apple.com"
+
+- name: Kill Apple Music
+  icon: music.note
+  category: services
+  subcategory: apple
+  risk: low
+  reversible: true
+  description: Block Apple Music streaming and radio. Local library still plays.
+  warning: Only local/downloaded music plays. No streaming, no radio, no Replay.
+  default_policy: open
+  steps:
+    - type: pf_block_destinations
+      destinations:
+        - "*.music.apple.com"
+        - "*.itunes.apple.com/music"
+        - "play.itunes.apple.com"
+        - "aod.itunes.apple.com"
+        - "audio.itunes.apple.com"
+
+- name: Kill Apple News
+  icon: newspaper.fill
+  category: services
+  subcategory: apple
+  risk: low
+  reversible: true
+  description: Block Apple News entirely.
+  warning: null
+  default_policy: open
+  steps:
+    - type: alf_block
+      service: newsd
+    - type: pf_block_destinations
+      destinations:
+        - "news.apple.com"
+        - "*.news.apple.com"
+        - "news-events.apple.com"
+        - "news-client.apple.com"
+
+- name: Kill AirDrop
+  icon: square.and.arrow.up.trianglebadge.exclamationmark
+  category: services
+  subcategory: apple
+  risk: low
+  reversible: true
+  description: Block AirDrop network discovery and transfer.
+  warning: Cannot send or receive AirDrop transfers.
+  default_policy: open
+  steps:
+    - type: alf_block
+      service: sharingd
+    - type: pf_rule
+      action: block
+      direction: both
+      proto: tcp
+      port: [8770, 62078]
+      note: AirDrop/sharing ports
+
+- name: Kill Location Services Network
+  icon: location.slash.circle.fill
+  category: services
+  subcategory: apple
+  risk: medium
+  reversible: true
+  description: Block network-based location lookups. GPS still works if available.
+  warning: Location accuracy degrades significantly without Wi-Fi/cell tower lookup.
+  default_policy: ask
+  steps:
+    - type: alf_block
+      service: locationd
+    - type: pf_block_destinations
+      destinations:
+        - "*.ls.apple.com"
+        - "gs-loc.apple.com"
+        - "gsp-ssl.ls.apple.com"
+
+- name: Kill Handoff/Continuity
+  icon: rectangle.connected.to.line.below
+  category: services
+  subcategory: apple
+  risk: low
+  reversible: true
+  description: Block Handoff, Universal Clipboard, and Continuity features.
+  warning: No cross-device clipboard, no Handoff, no Universal Control.
+  default_policy: open
+  steps:
+    - type: alf_block
+      service: sharingd
+    - type: alf_block
+      service: rapportd
+    - type: pf_rule
+      action: block
+      direction: both
+      proto: udp
+      port: 5353
+      note: mDNS for device discovery (local)
+
+- name: Kill Time Machine Network
+  icon: clock.arrow.2.circlepath
+  category: services
+  subcategory: apple
+  risk: medium
+  reversible: true
+  description: Block Time Machine network backup destinations.
+  warning: Network Time Machine backups stop. Local USB backups still work.
+  default_policy: ask
+  steps:
+    - type: alf_block
+      service: backupd
+    - type: pf_rule
+      action: block
+      direction: out
+      proto: tcp
+      port: 548
+      note: AFP/SMB backup destinations
+
+- name: Minimal Apple
+  icon: applelogo
+  category: services
+  subcategory: apple
+  risk: high
+  reversible: true
+  description: Allow only the absolute minimum Apple services (DNS, DHCP, OCSP cert validation).
+  warning: iCloud, App Store, iMessage, Siri, Maps, and almost everything else stops.
+  default_policy: ask
+  steps:
+    - type: pf_rule
+      action: block
+      direction: out
+      target: "*.apple.com"
+    - type: pf_rule
+      action: block
+      direction: out
+      target: "*.icloud.com"
+    - type: pf_allow_destinations
+      destinations:
+        - "ocsp.apple.com"
+        - "crl.apple.com"
+        - "valid.apple.com"
+      note: Certificate validation (breaks TLS without this)

@@ -1,0 +1,137 @@
+# Scheduled — Time-Based Outcomes
+# Outcomes that activate/deactivate on schedule
+
+- name: Night Lock
+  icon: moon.circle.fill
+  category: scheduled
+  subcategory: time_based
+  risk: medium
+  reversible: true
+  description: Tighten security after midnight. Block all incoming, minimize background traffic.
+  warning: Incoming connections blocked. Background sync paused.
+  default_policy: open
+  schedule:
+    start: "00:00"
+    end: "07:00"
+    days: [mon, tue, wed, thu, fri, sat, sun]
+  steps:
+    - type: pf_rule
+      action: block
+      direction: in
+      target: all
+    - type: pf_rule
+      action: pass
+      interface: lo0
+      direction: both
+    - type: pf_rule
+      action: pass
+      direction: out
+      target: all
+      flags: keep state
+    - type: alf_block
+      service: softwareupdated
+    - type: alf_block
+      service: diagnosticd
+
+- name: Work Hours Strict
+  icon: briefcase.fill
+  category: scheduled
+  subcategory: time_based
+  risk: medium
+  reversible: true
+  description: During work hours, block social media and entertainment. Focus mode for network.
+  warning: Social media, streaming, and gaming sites blocked.
+  default_policy: open
+  schedule:
+    start: "09:00"
+    end: "17:00"
+    days: [mon, tue, wed, thu, fri]
+  steps:
+    - type: pf_block_destinations
+      destinations:
+        - "*.facebook.com"
+        - "*.instagram.com"
+        - "*.tiktok.com"
+        - "*.twitter.com"
+        - "*.x.com"
+        - "*.reddit.com"
+        - "*.youtube.com"
+        - "*.netflix.com"
+        - "*.twitch.tv"
+        - "*.hulu.com"
+        - "*.disneyplus.com"
+
+- name: Weekend Open
+  icon: sun.max.fill
+  category: scheduled
+  subcategory: time_based
+  risk: safe
+  reversible: true
+  description: Relax restrictions on weekends. Allow all traffic with monitoring.
+  warning: null
+  default_policy: open
+  schedule:
+    start: "00:00"
+    end: "23:59"
+    days: [sat, sun]
+  steps:
+    - type: pf_rule
+      action: pass
+      direction: both
+      target: all
+    - type: proxy_enable
+      mode: passive
+      log_level: summary
+
+- name: Sleep Mode Network
+  icon: bed.double.fill
+  category: scheduled
+  subcategory: time_based
+  risk: low
+  reversible: true
+  description: Before sleep, block all except emergency services. Power Nap traffic minimized.
+  warning: Push notifications may be delayed.
+  default_policy: open
+  schedule:
+    trigger: system_sleep
+  steps:
+    - type: alf_block
+      service: softwareupdated
+    - type: alf_block
+      service: cloudd
+    - type: alf_block
+      service: diagnosticd
+    - type: alf_block
+      service: analyticsd
+    - type: pf_rule
+      action: pass
+      direction: out
+      proto: [tcp, udp]
+      port: 53
+    - type: pf_rule
+      action: pass
+      direction: out
+      proto: tcp
+      port: 443
+      note: Keep push notifications alive
+
+- name: Meeting Mode
+  icon: video.fill
+  category: scheduled
+  subcategory: time_based
+  risk: low
+  reversible: true
+  description: During calendar meetings, prioritize video call traffic and block background noise.
+  warning: null
+  default_policy: open
+  schedule:
+    trigger: calendar_event
+    filter: "has:video OR has:zoom OR has:meet"
+  steps:
+    - type: alf_block
+      service: softwareupdated
+    - type: alf_block
+      service: diagnosticd
+    - type: alf_block
+      service: cloudd
+      note: Pause iCloud sync during calls

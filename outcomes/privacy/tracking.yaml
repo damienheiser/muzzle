@@ -1,0 +1,159 @@
+# Privacy — Tracking Prevention Outcomes
+# Block fingerprinting, cross-site tracking, and data harvesting
+
+- name: Block Browser Fingerprinting
+  icon: hand.raised.fingers.spread.fill
+  category: privacy
+  subcategory: tracking
+  risk: low
+  reversible: true
+  description: Block known fingerprinting and canvas tracking scripts.
+  warning: Some captchas may break.
+  default_policy: open
+  steps:
+    - type: pf_block_destinations
+      destinations:
+        - "*.fingerprintjs.com"
+        - "*.iovation.com"
+        - "*.threatmetrix.com"
+        - "*.deviceid.io"
+        - "*.botd.io"
+        - "*.creativecdn.com"
+        - "*.adsafeprotected.com"
+        - "*.moatads.com"
+
+- name: Block Cross-Site Trackers
+  icon: link.badge.plus
+  category: privacy
+  subcategory: tracking
+  risk: low
+  reversible: true
+  description: Block domains known to track users across websites.
+  warning: Some embedded content may not load.
+  default_policy: open
+  steps:
+    - type: pf_block_destinations
+      destinations:
+        - "*.adsrvr.org"
+        - "*.casalemedia.com"
+        - "*.adroll.com"
+        - "*.criteo.com"
+        - "*.openx.net"
+        - "*.pubmatic.com"
+        - "*.rubiconproject.com"
+        - "*.sharethis.com"
+        - "*.addthis.com"
+        - "*.quantserve.com"
+        - "*.scorecardresearch.com"
+        - "*.bluekai.com"
+        - "*.tapad.com"
+        - "*.exelator.com"
+        - "*.agkn.com"
+        - "*.krxd.net"
+        - "*.bidswitch.net"
+        - "*.mathtag.com"
+        - "*.serving-sys.com"
+        - "*.liveramp.com"
+
+- name: Block Social Media Trackers
+  icon: person.2.slash.fill
+  category: privacy
+  subcategory: tracking
+  risk: low
+  reversible: true
+  description: Block social media tracking widgets and beacons.
+  warning: Social login buttons on websites may not appear.
+  default_policy: open
+  steps:
+    - type: pf_block_destinations
+      destinations:
+        - "connect.facebook.net"
+        - "pixel.facebook.com"
+        - "platform.twitter.com"
+        - "syndication.twitter.com"
+        - "*.ads-twitter.com"
+        - "platform.linkedin.com"
+        - "snap.licdn.com"
+        - "*.tiktokv.com/analytics"
+        - "analytics.tiktok.com"
+        - "*.pinterest.com/ct"
+
+- name: Block Location Harvesting
+  icon: location.slash.fill
+  category: privacy
+  subcategory: tracking
+  risk: low
+  reversible: true
+  description: Block third-party services that harvest location data.
+  warning: Weather and location-based app features may degrade.
+  default_policy: open
+  steps:
+    - type: pf_block_destinations
+      destinations:
+        - "*.skyhookwireless.com"
+        - "*.foursquare.com/v3"
+        - "*.unwiredlabs.com"
+        - "*.combain.com"
+        - "*.navizon.com"
+        - "*.factual.com"
+
+- name: Block Data Brokers
+  icon: person.crop.rectangle.badge.plus.fill
+  category: privacy
+  subcategory: tracking
+  risk: low
+  reversible: true
+  description: Block known data broker and people-search domains.
+  warning: null
+  default_policy: open
+  steps:
+    - type: pf_block_destinations
+      destinations:
+        - "*.acxiom.com"
+        - "*.oracle.com/cx/data"
+        - "*.experian.com/marketing"
+        - "*.epsilon.com"
+        - "*.lotame.com"
+        - "*.neustar.biz"
+        - "*.adsquare.com"
+        - "*.zeotap.com"
+
+- name: Block Smart TV Phoning Home
+  icon: tv.slash
+  category: privacy
+  subcategory: tracking
+  risk: low
+  reversible: true
+  description: Block known smart TV telemetry endpoints (for TVs on same network).
+  warning: Requires mfwa to be the DNS/gateway for TV devices.
+  default_policy: open
+  steps:
+    - type: pf_block_destinations
+      destinations:
+        - "*.samsungcloudsolution.com"
+        - "*.samsungacr.com"
+        - "*.samsungelectronics.com/smarttv"
+        - "*.lgtvcommon.com"
+        - "*.lgsmartad.com"
+        - "*.vizio.com/api"
+        - "*.tvinteractive.tv"
+
+- name: Maximum Privacy
+  icon: lock.doc.fill
+  category: privacy
+  subcategory: tracking
+  risk: medium
+  reversible: true
+  description: Enable ALL privacy protections. Blocks all tracking, telemetry, ads, and fingerprinting.
+  warning: Some websites may break or require workarounds.
+  default_policy: open
+  steps:
+    - type: composite
+      include:
+        - "privacy/tracking/Block Browser Fingerprinting"
+        - "privacy/tracking/Block Cross-Site Trackers"
+        - "privacy/tracking/Block Social Media Trackers"
+        - "privacy/tracking/Block Location Harvesting"
+        - "privacy/tracking/Block Data Brokers"
+        - "telemetry/apple/Nuclear Telemetry Kill"
+        - "telemetry/third-party/Block All Third-Party Telemetry"

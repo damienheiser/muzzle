@@ -1,0 +1,240 @@
+# Security — Lockdown Outcomes
+# These restrict access progressively from light to total isolation
+
+- name: Block All Incoming
+  icon: shield.lefthalf.filled
+  category: security
+  subcategory: lockdown
+  risk: medium
+  reversible: true
+  description: Block all inbound traffic while allowing outbound connections. Loopback preserved.
+  warning: Incoming connections (SSH, AirDrop, screen sharing) will stop working.
+  default_policy: open
+  steps:
+    - type: pf_rule
+      action: block
+      direction: in
+      target: all
+    - type: pf_rule
+      action: pass
+      direction: out
+      target: all
+      flags: keep state
+    - type: pf_rule
+      action: pass
+      interface: lo0
+      direction: both
+      target: all
+
+- name: Block All Outgoing
+  icon: arrow.up.circle.fill
+  category: security
+  subcategory: lockdown
+  risk: critical
+  reversible: true
+  description: Block all outbound traffic. Machine cannot reach internet or remote services.
+  warning: ALL outgoing connections will be blocked. Nothing can phone home — or anywhere.
+  default_policy: ask
+  steps:
+    - type: pf_rule
+      action: block
+      direction: out
+      target: all
+    - type: pf_rule
+      action: pass
+      direction: in
+      target: all
+      flags: keep state
+    - type: pf_rule
+      action: pass
+      interface: lo0
+      direction: both
+      target: all
+
+- name: Total Isolation
+  icon: xmark.shield.fill
+  category: security
+  subcategory: lockdown
+  risk: critical
+  reversible: true
+  description: Block all inbound and outbound traffic. Only loopback survives.
+  warning: ALL network traffic stops. Machine is completely isolated.
+  default_policy: ask
+  steps:
+    - type: pf_rule
+      action: block
+      direction: both
+      target: all
+    - type: pf_rule
+      action: pass
+      interface: lo0
+      direction: both
+      target: all
+
+- name: Paranoid Mode
+  icon: lock.shield.fill
+  category: security
+  subcategory: lockdown
+  risk: high
+  reversible: true
+  description: Block everything except DNS and web browsing. No incoming at all.
+  warning: Only DNS and HTTPS/HTTP work. SSH, email, messaging, and most apps lose connectivity.
+  default_policy: ask
+  steps:
+    - type: pf_rule
+      action: block
+      direction: both
+      target: all
+    - type: pf_rule
+      action: pass
+      interface: lo0
+      direction: both
+      target: all
+    - type: pf_rule
+      action: pass
+      direction: out
+      proto: [tcp, udp]
+      port: 53
+      note: DNS resolution
+    - type: pf_rule
+      action: pass
+      direction: out
+      proto: tcp
+      port: [80, 443]
+      note: HTTP/HTTPS only
+
+- name: Stealth Mode
+  icon: eye.slash.circle.fill
+  category: security
+  subcategory: lockdown
+  risk: medium
+  reversible: true
+  description: Enable ALF stealth mode and block ICMP. Machine becomes invisible on the network.
+  warning: Machine won't respond to ping, port scans, or network discovery.
+  default_policy: open
+  steps:
+    - type: alf_setting
+      key: stealthmode
+      value: true
+    - type: pf_rule
+      action: block
+      direction: in
+      proto: icmp
+      target: all
+      note: Block ping/traceroute
+
+- name: Local Network Only
+  icon: house.fill
+  category: security
+  subcategory: lockdown
+  risk: high
+  reversible: true
+  description: Restrict to private network ranges only. No internet access.
+  warning: All internet access blocked. Only local network devices reachable.
+  default_policy: ask
+  steps:
+    - type: pf_rule
+      action: block
+      direction: both
+      target: all
+    - type: pf_rule
+      action: pass
+      interface: lo0
+      direction: both
+      target: all
+    - type: pf_rule
+      action: pass
+      direction: both
+      target: 10.0.0.0/8
+    - type: pf_rule
+      action: pass
+      direction: both
+      target: 172.16.0.0/12
+    - type: pf_rule
+      action: pass
+      direction: both
+      target: 192.168.0.0/16
+
+- name: VPN Only
+  icon: lock.icloud.fill
+  category: security
+  subcategory: lockdown
+  risk: high
+  reversible: true
+  description: Block all traffic except through VPN tunnel interfaces. Kill switch for VPN.
+  warning: If VPN disconnects, all internet access stops. This is a VPN kill switch.
+  default_policy: ask
+  steps:
+    - type: pf_rule
+      action: block
+      direction: both
+      target: all
+    - type: pf_rule
+      action: pass
+      interface: lo0
+      direction: both
+      target: all
+    - type: pf_rule
+      action: pass
+      interface: utun+
+      direction: both
+      target: all
+      note: WireGuard/VPN tunnel interfaces
+    - type: pf_rule
+      action: pass
+      direction: out
+      proto: udp
+      port: 51820
+      note: WireGuard handshake
+    - type: pf_rule
+      action: pass
+      direction: out
+      proto: [tcp, udp]
+      port: 53
+      note: DNS for VPN resolution
+
+- name: USB-C Ethernet Trust
+  icon: cable.connector.horizontal
+  category: security
+  subcategory: lockdown
+  risk: low
+  reversible: true
+  description: Only allow traffic on wired Ethernet. Disable Wi-Fi network access.
+  warning: Wi-Fi will not carry traffic. Only wired connections work.
+  default_policy: open
+  steps:
+    - type: pf_rule
+      action: block
+      direction: both
+      interface: en0
+      target: all
+      note: Block Wi-Fi interface
+    - type: pf_rule
+      action: pass
+      direction: both
+      interface: en5
+      target: all
+      note: Allow Ethernet (typical USB-C adapter)
+
+- name: Deny New Connections
+  icon: hand.raised.fill
+  category: security
+  subcategory: lockdown
+  risk: medium
+  reversible: true
+  description: Allow existing connections to continue but block all new outbound connections.
+  warning: Running sessions stay alive. New connections are blocked until you disable this.
+  default_policy: ask
+  steps:
+    - type: pf_rule
+      action: pass
+      direction: out
+      target: all
+      flags: keep state
+      note: Existing states persist
+    - type: pf_rule
+      action: block
+      direction: out
+      target: all
+      flags: no state
+      note: New connections blocked

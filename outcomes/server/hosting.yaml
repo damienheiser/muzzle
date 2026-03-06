@@ -1,0 +1,223 @@
+# Server — Hosting and Service Outcomes
+# For when the Mac is running servers or services
+
+- name: Web Server
+  icon: server.rack
+  category: server
+  subcategory: hosting
+  risk: low
+  reversible: true
+  description: Allow HTTP/HTTPS/SSH inbound. Block everything else incoming.
+  warning: null
+  default_policy: open
+  steps:
+    - type: pf_rule
+      action: block
+      direction: in
+      target: all
+    - type: pf_rule
+      action: pass
+      direction: out
+      target: all
+      flags: keep state
+    - type: pf_rule
+      action: pass
+      interface: lo0
+      direction: both
+    - type: pf_rule
+      action: pass
+      direction: in
+      proto: tcp
+      port: [80, 443]
+    - type: pf_rule
+      action: pass
+      direction: in
+      proto: tcp
+      port: 22
+
+- name: Database Server
+  icon: cylinder.fill
+  category: server
+  subcategory: hosting
+  risk: medium
+  reversible: true
+  description: Allow common database ports from local network only.
+  warning: Database ports open on LAN. Ensure authentication is configured.
+  default_policy: ask
+  steps:
+    - type: pf_rule
+      action: block
+      direction: in
+      target: all
+    - type: pf_rule
+      action: pass
+      direction: out
+      target: all
+      flags: keep state
+    - type: pf_rule
+      action: pass
+      interface: lo0
+      direction: both
+    - type: pf_rule
+      action: pass
+      direction: in
+      proto: tcp
+      port: 5432
+      source: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+      note: PostgreSQL
+    - type: pf_rule
+      action: pass
+      direction: in
+      proto: tcp
+      port: 3306
+      source: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+      note: MySQL
+    - type: pf_rule
+      action: pass
+      direction: in
+      proto: tcp
+      port: 6379
+      source: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+      note: Redis
+    - type: pf_rule
+      action: pass
+      direction: in
+      proto: tcp
+      port: 27017
+      source: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+      note: MongoDB
+
+- name: Docker Host
+  icon: shippingbox.fill
+  category: server
+  subcategory: hosting
+  risk: low
+  reversible: true
+  description: Allow Docker networking (bridge networks, port forwarding, container communication).
+  warning: null
+  default_policy: open
+  steps:
+    - type: pf_rule
+      action: pass
+      interface: bridge+
+      direction: both
+      target: all
+      note: Docker bridge networks
+    - type: pf_rule
+      action: pass
+      interface: veth+
+      direction: both
+      target: all
+      note: Docker veth pairs
+
+- name: Proxmox/VM Host
+  icon: desktopcomputer.and.arrow.down
+  category: server
+  subcategory: hosting
+  risk: medium
+  reversible: true
+  description: Allow VM bridge networking and management ports.
+  warning: VM management ports open on LAN.
+  default_policy: ask
+  steps:
+    - type: pf_rule
+      action: pass
+      interface: bridge+
+      direction: both
+    - type: pf_rule
+      action: pass
+      direction: in
+      proto: tcp
+      port: 8006
+      source: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+      note: Proxmox web UI
+
+- name: Home Assistant
+  icon: house.badge.wifi.fill
+  category: server
+  subcategory: hosting
+  risk: low
+  reversible: true
+  description: Allow Home Assistant and IoT control traffic.
+  warning: null
+  default_policy: open
+  steps:
+    - type: pf_rule
+      action: pass
+      direction: in
+      proto: tcp
+      port: 8123
+      source: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+      note: Home Assistant web UI
+    - type: pf_rule
+      action: pass
+      direction: both
+      proto: udp
+      port: 5353
+      note: mDNS for device discovery
+
+- name: Plex Media Server
+  icon: play.rectangle.fill
+  category: server
+  subcategory: hosting
+  risk: low
+  reversible: true
+  description: Allow Plex streaming and discovery ports.
+  warning: null
+  default_policy: open
+  steps:
+    - type: pf_rule
+      action: pass
+      direction: in
+      proto: tcp
+      port: 32400
+      note: Plex web UI and streaming
+    - type: pf_rule
+      action: pass
+      direction: both
+      proto: udp
+      port: [1900, 5353, 32410, 32412, 32413, 32414]
+      note: Plex discovery
+
+- name: Minecraft Server
+  icon: cube.fill
+  category: server
+  subcategory: hosting
+  risk: low
+  reversible: true
+  description: Allow Minecraft server connections.
+  warning: null
+  default_policy: open
+  steps:
+    - type: pf_rule
+      action: pass
+      direction: in
+      proto: tcp
+      port: 25565
+    - type: pf_rule
+      action: pass
+      direction: in
+      proto: udp
+      port: 19132
+      note: Bedrock edition
+
+- name: API Server
+  icon: cloud.fill
+  category: server
+  subcategory: hosting
+  risk: medium
+  reversible: true
+  description: Allow common API server ports with rate limiting.
+  warning: API endpoints exposed. Ensure authentication is in place.
+  default_policy: ask
+  steps:
+    - type: pf_rule
+      action: pass
+      direction: in
+      proto: tcp
+      port: [3000, 4000, 5000, 8000, 8080, 8443]
+    - type: pf_rule
+      action: pass
+      direction: in
+      proto: tcp
+      port: 443

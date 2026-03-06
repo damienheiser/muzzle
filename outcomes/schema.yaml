@@ -1,0 +1,137 @@
+# Outcome Schema — Full Specification
+#
+# Outcomes are compound actions with configurable options.
+# Users can also create/edit atomic rules independently.
+
+# ============================================================
+# OUTCOME SCHEMA
+# ============================================================
+#
+# name: string — Human-readable name
+# icon: string — SF Symbol name
+# category: string — Top-level category
+# subcategory: string — Sub-grouping within category
+# risk: safe | low | medium | high | critical
+# reversible: bool — Can this be undone?
+# description: string — What this outcome does
+# warning: string | null — Consequences to be aware of
+# default_policy: open | ask | block — What happens to connections by default
+# requires_confirmation: null | single | double — Confirmation dialog tier
+# schedule: object | null — Time-based activation
+# parameters: list | null — User-configurable options (see below)
+# options: list | null — Tweakable settings within the outcome
+# steps: list — Ordered list of atomic operations
+#
+# ============================================================
+# OPTIONS (Outcome Tweaks)
+# ============================================================
+#
+# Each outcome can expose "options" — settings the user can toggle
+# or adjust before or after activating the outcome.
+#
+# option schema:
+#   key: string — Internal identifier
+#   label: string — Human-readable label
+#   type: toggle | slider | picker | text | duration | port_list
+#   default: any — Default value
+#   description: string — What this option changes
+#   affects_steps: list[int] — Which step indices this option modifies
+#
+# Example:
+#   options:
+#     - key: include_icloud
+#       label: Also block iCloud?
+#       type: toggle
+#       default: false
+#       description: Include iCloud endpoints in the telemetry block
+#       affects_steps: [0]
+#     - key: auto_block_delay
+#       label: Auto-block timeout
+#       type: slider
+#       default: 15
+#       min: 5
+#       max: 60
+#       unit: seconds
+#       description: How long to wait before auto-blocking unknown connections
+#
+# ============================================================
+# PARAMETERS (User Inputs)
+# ============================================================
+#
+# Parameters are values the user MUST provide before the outcome runs.
+#
+# parameter schema:
+#   name: string
+#   type: file_picker | text_input | duration_picker | port_picker | choice
+#   label: string
+#   default: any | null
+#   options: list | null (for choice type)
+#   filter: string | null (for file_picker)
+#
+# ============================================================
+# ATOMIC RULE OPERATIONS
+# ============================================================
+#
+# Users can always create/edit/delete individual rules outside of outcomes:
+#
+# - PF rules: pass/block with direction, proto, port, source, dest, interface
+# - ALF rules: allow/block per-application
+# - PF tables: named address sets for group rules
+# - PF anchors: sub-rulesets that can be loaded/unloaded independently
+#
+# The Rule Builder UI exposes full atomic control:
+#   1. Select action: pass | block | match
+#   2. Select direction: in | out | both
+#   3. Select protocol: tcp | udp | icmp | any
+#   4. Set source/destination: any | IP | CIDR | hostname | table
+#   5. Set port: any | single | range | list
+#   6. Set interface: any | en0 | en5 | lo0 | utun+ | bridge+ | etc.
+#   7. Set flags: quick | log | keep state | modulate state
+#   8. Set label: human-readable purpose
+#   9. Set expiry: never | duration | date
+#
+# Every atomic rule is stored with provenance:
+#   - Created by: outcome name OR "manual"
+#   - Created at: timestamp
+#   - Purpose: string
+#   - Expires: timestamp | null
+#   - Parent outcome: outcome ID | null
+
+# ============================================================
+# STEP TYPES
+# ============================================================
+#
+# pf_rule — Single PF rule (pass/block/match)
+# pf_block_destinations — Block list of domain patterns
+# pf_allow_destinations — Allow list of domain patterns
+# pf_nat — NAT rule
+# pf_table — Create/modify PF table
+# alf_block — Block an app via ALF
+# alf_allow — Allow an app via ALF
+# alf_setting — Modify ALF global setting
+# alf_allow_foreground — Dynamic: only frontmost app
+# proxy_enable — Enable MITM proxy in a mode
+# proxy_block_process — Block a process via proxy
+# snapshot — Capture system state
+# composite — Include other outcomes by reference
+# system_setting — Modify a system preference
+# network_location — Switch macOS Network Location (see below)
+# vpn_connect — Connect to VPN (ZeroTier, WireGuard, Tailscale)
+# vpn_disconnect — Disconnect from VPN
+
+# ============================================================
+# CATEGORIES
+# ============================================================
+#
+# security     — Lockdown, stealth, isolation modes
+# telemetry    — Apple and third-party telemetry/analytics blocking
+# network      — Network mode presets (dev, gaming, streaming, travel)
+# services     — Per-Apple-service control (iCloud, Siri, Maps, etc.)
+# privacy      — Tracking prevention, fingerprinting, data brokers
+# inspection   — MITM proxy modes and traffic analysis
+# emergency    — Panic buttons and rapid response
+# server       — Hosting and service configurations
+# apps         — Per-application telemetry and control
+# scheduled    — Time-based automatic outcomes
+# vpn          — VPN connection management and kill switches
+# location     — macOS Network Location integration

@@ -1,0 +1,196 @@
+# Telemetry — Third-Party Telemetry Outcomes
+# Block common third-party analytics, tracking, and telemetry
+
+- name: Block Google Analytics
+  icon: chart.bar.xaxis
+  category: telemetry
+  subcategory: third_party
+  risk: low
+  reversible: true
+  description: Block Google Analytics, Tag Manager, and measurement protocols.
+  warning: None. Only blocks tracking beacons.
+  default_policy: open
+  steps:
+    - type: pf_block_destinations
+      destinations:
+        - "*.google-analytics.com"
+        - "*.googletagmanager.com"
+        - "*.googlesyndication.com"
+        - "*.doubleclick.net"
+        - "*.googleadservices.com"
+        - "analytics.google.com"
+        - "ssl.google-analytics.com"
+
+- name: Block Facebook Tracking
+  icon: person.crop.circle.badge.xmark
+  category: telemetry
+  subcategory: third_party
+  risk: low
+  reversible: true
+  description: Block Facebook/Meta tracking pixels and analytics.
+  warning: Facebook-based login on some sites may break.
+  default_policy: open
+  steps:
+    - type: pf_block_destinations
+      destinations:
+        - "*.facebook.com/tr"
+        - "pixel.facebook.com"
+        - "*.fbcdn.net/signals"
+        - "connect.facebook.net"
+        - "graph.facebook.com"
+        - "an.facebook.com"
+        - "*.analytics.facebook.com"
+
+- name: Block Microsoft Telemetry
+  icon: pc
+  category: telemetry
+  subcategory: third_party
+  risk: low
+  reversible: true
+  description: Block Microsoft/Office telemetry and diagnostics endpoints.
+  warning: Office apps still work. Only usage reporting is blocked.
+  default_policy: open
+  steps:
+    - type: pf_block_destinations
+      destinations:
+        - "*.data.microsoft.com"
+        - "*.events.data.microsoft.com"
+        - "vortex.data.microsoft.com"
+        - "settings-win.data.microsoft.com"
+        - "watson.telemetry.microsoft.com"
+        - "*.aria.microsoft.com"
+        - "mobile.events.data.microsoft.com"
+
+- name: Block Adobe Telemetry
+  icon: paintbrush.fill
+  category: telemetry
+  subcategory: third_party
+  risk: low
+  reversible: true
+  description: Block Adobe analytics and telemetry. Creative Cloud apps still function.
+  warning: License validation is NOT blocked. Only analytics.
+  default_policy: open
+  steps:
+    - type: pf_block_destinations
+      destinations:
+        - "*.adobe.io/analytics"
+        - "cc-api-data.adobe.io"
+        - "geo2.adobe.com"
+        - "*.omtrdc.net"
+        - "*.2o7.net"
+        - "*.demdex.net"
+        - "adobedtm.com"
+
+- name: Block Crash Analytics SDKs
+  icon: ant.fill
+  category: telemetry
+  subcategory: third_party
+  risk: low
+  reversible: true
+  description: Block common crash reporting SDKs (Sentry, Crashlytics, Bugsnag, etc.).
+  warning: Apps still work. Developers won't receive your crash reports.
+  default_policy: open
+  steps:
+    - type: pf_block_destinations
+      destinations:
+        - "*.sentry.io"
+        - "*.ingest.sentry.io"
+        - "*.crashlytics.com"
+        - "firebase-settings.crashlytics.com"
+        - "*.bugsnag.com"
+        - "notify.bugsnag.com"
+        - "sessions.bugsnag.com"
+        - "*.rollbar.com"
+        - "*.raygun.com"
+
+- name: Block Mixpanel/Amplitude/Segment
+  icon: chart.pie.fill
+  category: telemetry
+  subcategory: third_party
+  risk: low
+  reversible: true
+  description: Block major product analytics platforms.
+  warning: None. Only usage tracking data.
+  default_policy: open
+  steps:
+    - type: pf_block_destinations
+      destinations:
+        - "*.mixpanel.com"
+        - "api.mixpanel.com"
+        - "*.amplitude.com"
+        - "api.amplitude.com"
+        - "*.segment.com"
+        - "api.segment.io"
+        - "cdn.segment.com"
+        - "*.heap.io"
+        - "*.fullstory.com"
+        - "*.hotjar.com"
+        - "*.logrocket.com"
+
+- name: Block All Ad Networks
+  icon: xmark.bin.fill
+  category: telemetry
+  subcategory: third_party
+  risk: low
+  reversible: true
+  description: Block major advertising and retargeting networks.
+  warning: Some free apps/sites may detect ad blocking and restrict access.
+  default_policy: open
+  steps:
+    - type: pf_block_destinations
+      destinations:
+        - "*.doubleclick.net"
+        - "*.googlesyndication.com"
+        - "*.googleadservices.com"
+        - "*.adnxs.com"
+        - "*.criteo.com"
+        - "*.taboola.com"
+        - "*.outbrain.com"
+        - "*.amazon-adsystem.com"
+        - "*.adsrvr.org"
+        - "*.unity3d.com/ads"
+        - "*.applovin.com"
+        - "*.mopub.com"
+        - "*.inmobi.com"
+        - "*.chartboost.com"
+
+- name: Block Electron App Telemetry
+  icon: memorychip.fill
+  category: telemetry
+  subcategory: third_party
+  risk: low
+  reversible: true
+  description: Block telemetry from common Electron apps (VS Code, Slack, Discord, etc.).
+  warning: Apps function normally. Only anonymous usage data is blocked.
+  default_policy: open
+  steps:
+    - type: pf_block_destinations
+      destinations:
+        - "*.vscode-cdn.net/telemetry"
+        - "dc.services.visualstudio.com"
+        - "*.applicationinsights.azure.com"
+        - "mobile.events.data.microsoft.com"
+        - "*.discord.com/api/science"
+        - "sentry.io"
+        - "*.slack.com/beacon"
+
+- name: Block All Third-Party Telemetry
+  icon: trash.slash.fill
+  category: telemetry
+  subcategory: third_party
+  risk: medium
+  reversible: true
+  description: Block ALL known third-party analytics, crash reporting, ads, and tracking.
+  warning: Some apps may log errors about failed analytics. Functionality is preserved.
+  default_policy: open
+  steps:
+    - type: composite
+      include:
+        - "telemetry/third-party/Block Google Analytics"
+        - "telemetry/third-party/Block Facebook Tracking"
+        - "telemetry/third-party/Block Microsoft Telemetry"
+        - "telemetry/third-party/Block Adobe Telemetry"
+        - "telemetry/third-party/Block Crash Analytics SDKs"
+        - "telemetry/third-party/Block Mixpanel/Amplitude/Segment"
+        - "telemetry/third-party/Block All Ad Networks"
+        - "telemetry/third-party/Block Electron App Telemetry"

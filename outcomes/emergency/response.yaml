@@ -1,0 +1,135 @@
+# Emergency — Rapid Response Outcomes
+# One-button panic actions for security incidents
+
+- name: PANIC — Kill All Network
+  icon: exclamationmark.octagon.fill
+  category: emergency
+  subcategory: response
+  risk: critical
+  reversible: true
+  description: Immediately kill ALL network traffic. Nuclear option.
+  warning: EVERYTHING stops. No internet, no local network, no nothing.
+  default_policy: open
+  requires_confirmation: double
+  steps:
+    - type: pf_rule
+      action: block
+      direction: both
+      target: all
+    - type: pf_rule
+      action: pass
+      interface: lo0
+      direction: both
+    - type: alf_setting
+      key: stealthmode
+      value: true
+    - type: alf_setting
+      key: blockall
+      value: true
+
+- name: PANIC — Kill Outbound
+  icon: arrow.up.circle.badge.xmark
+  category: emergency
+  subcategory: response
+  risk: critical
+  reversible: true
+  description: Immediately stop all data leaving this Mac. Inbound stays for remote access.
+  warning: Nothing can leave. Use this if you suspect active data exfiltration.
+  default_policy: open
+  requires_confirmation: double
+  steps:
+    - type: pf_rule
+      action: block
+      direction: out
+      target: all
+    - type: pf_rule
+      action: pass
+      interface: lo0
+      direction: both
+    - type: pf_rule
+      action: pass
+      direction: in
+      proto: tcp
+      port: 22
+      note: Keep SSH alive for remote investigation
+
+- name: Quarantine App
+  icon: xmark.app.fill
+  category: emergency
+  subcategory: response
+  risk: medium
+  reversible: true
+  description: Block ALL network access for a specific application immediately.
+  warning: The selected app loses all connectivity.
+  default_policy: open
+  parameters:
+    - name: app_path
+      type: file_picker
+      label: Which application to quarantine?
+      filter: "*.app"
+  steps:
+    - type: alf_block
+      service: "{{app_path}}"
+    - type: proxy_block_process
+      process: "{{app_path}}"
+
+- name: Quarantine Domain
+  icon: globe.badge.chevron.backward
+  category: emergency
+  subcategory: response
+  risk: medium
+  reversible: true
+  description: Block ALL traffic to a specific domain immediately.
+  warning: null
+  default_policy: open
+  parameters:
+    - name: domain
+      type: text_input
+      label: Domain to block (e.g., evil.com)
+  steps:
+    - type: pf_block_destinations
+      destinations:
+        - "{{domain}}"
+        - "*.{{domain}}"
+
+- name: Snapshot & Lock
+  icon: camera.badge.clock.fill
+  category: emergency
+  subcategory: response
+  risk: high
+  reversible: true
+  description: Snapshot current firewall state, then lock down. Preserves evidence.
+  warning: Takes a snapshot of all PF rules, ALF state, and active connections before locking down.
+  default_policy: open
+  requires_confirmation: single
+  steps:
+    - type: snapshot
+      include: [pf_rules, alf_state, active_connections, dns_cache, process_list]
+      save_to: "~/Library/Application Support/mfwa/snapshots/"
+    - type: pf_rule
+      action: block
+      direction: both
+      target: all
+    - type: pf_rule
+      action: pass
+      interface: lo0
+      direction: both
+    - type: alf_setting
+      key: stealthmode
+      value: true
+
+- name: Kill All Background Processes' Network
+  icon: xmark.circle.fill
+  category: emergency
+  subcategory: response
+  risk: high
+  reversible: true
+  description: Block network for all non-foreground processes. Only the active app can connect.
+  warning: Background sync, notifications, and updates stop.
+  default_policy: ask
+  steps:
+    - type: alf_setting
+      key: blockall
+      value: true
+    - type: alf_allow_foreground
+      note: Dynamic — only the frontmost app gets network

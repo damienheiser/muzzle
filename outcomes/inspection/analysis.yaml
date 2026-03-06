@@ -1,0 +1,162 @@
+# Inspection — Traffic Analysis Outcomes
+# MITM proxy modes for deep traffic inspection
+
+- name: What's Phoning Home?
+  icon: phone.arrow.up.right.fill
+  category: inspection
+  subcategory: analysis
+  risk: safe
+  reversible: true
+  description: Show all background connections with service attribution. Who's talking and to where.
+  warning: null
+  default_policy: open
+  steps:
+    - type: proxy_enable
+      mode: passive
+      log_level: summary
+      note: Log all connections without blocking
+
+- name: Watch This App
+  icon: eye.fill
+  category: inspection
+  subcategory: analysis
+  risk: safe
+  reversible: true
+  description: MITM proxy targeting a specific application. Inspect all its requests and responses.
+  warning: App's TLS will be intercepted. Requires trusted local CA.
+  default_policy: ask
+  parameters:
+    - name: app_path
+      type: file_picker
+      label: Which application?
+      filter: "*.app"
+  steps:
+    - type: proxy_enable
+      mode: targeted
+      filter_by: process
+      process: "{{app_path}}"
+      inspect_tls: true
+
+- name: Audit Mode
+  icon: doc.text.magnifyingglass
+  category: inspection
+  subcategory: analysis
+  risk: safe
+  reversible: true
+  description: Log everything, block nothing. Generate a comprehensive traffic report after a time window.
+  warning: All traffic is logged including potentially sensitive data. Report is local only.
+  default_policy: open
+  parameters:
+    - name: duration
+      type: duration_picker
+      label: How long to audit?
+      default: 1h
+      options: [5m, 15m, 30m, 1h, 4h, 24h]
+  steps:
+    - type: proxy_enable
+      mode: audit
+      duration: "{{duration}}"
+      log_level: full
+      generate_report: true
+
+- name: Find the Leak
+  icon: drop.degreesign.fill
+  category: inspection
+  subcategory: analysis
+  risk: safe
+  reversible: true
+  description: AI-powered analysis of all outbound traffic for PII, device identifiers, and data exfiltration.
+  warning: Uses on-device AI. No data leaves your Mac for analysis.
+  default_policy: open
+  steps:
+    - type: proxy_enable
+      mode: exfiltration_scan
+      ai_tier: auto
+      scan_for:
+        - pii
+        - device_identifiers
+        - location_data
+        - contact_data
+        - browsing_history
+        - credential_patterns
+
+- name: New Connection Alert
+  icon: bell.badge.waveform.fill
+  category: inspection
+  subcategory: analysis
+  risk: safe
+  reversible: true
+  description: Alert on every NEW destination never seen before. Baseline your Mac's normal behavior.
+  warning: First few hours will be noisy as the baseline builds.
+  default_policy: open
+  steps:
+    - type: proxy_enable
+      mode: baseline
+      alert_on: new_destination
+      learning_period: 4h
+
+- name: Watch for One-Offs
+  icon: 1.circle.fill
+  category: inspection
+  subcategory: analysis
+  risk: safe
+  reversible: true
+  description: Flag connections that happen exactly once. These are often beacons, check-ins, or exfiltration.
+  warning: null
+  default_policy: open
+  steps:
+    - type: proxy_enable
+      mode: anomaly
+      detect: one_off_connections
+      window: 24h
+      alert_threshold: 1
+
+- name: Data Volume Monitor
+  icon: chart.bar.fill
+  category: inspection
+  subcategory: analysis
+  risk: safe
+  reversible: true
+  description: Track data volume per service/app. Alert when something sends more data than expected.
+  warning: null
+  default_policy: open
+  steps:
+    - type: proxy_enable
+      mode: volume_monitor
+      alert_on: unusual_volume
+      baseline_period: 7d
+
+- name: Certificate Transparency Watch
+  icon: checkmark.seal.fill
+  category: inspection
+  subcategory: analysis
+  risk: safe
+  reversible: true
+  description: Monitor TLS certificates for unexpected changes (possible MITM by others).
+  warning: null
+  default_policy: open
+  steps:
+    - type: proxy_enable
+      mode: cert_watch
+      detect:
+        - cert_changed
+        - cert_not_in_ct_log
+        - cert_short_lived
+        - cert_self_signed
+
+- name: DNS Leak Check
+  icon: network.slash
+  category: inspection
+  subcategory: analysis
+  risk: safe
+  reversible: true
+  description: Check if DNS queries are leaking outside your VPN or configured DNS servers.
+  warning: null
+  default_policy: open
+  steps:
+    - type: proxy_enable
+      mode: dns_audit
+      detect:
+        - queries_to_unexpected_dns
+        - plaintext_dns_outside_vpn
+        - dns_over_https_to_unknown

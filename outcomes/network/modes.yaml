@@ -1,0 +1,301 @@
+# Network — Mode Outcomes
+# Predefined network configurations for specific activities
+
+- name: Development Mode
+  icon: hammer.fill
+  category: network
+  subcategory: modes
+  risk: safe
+  reversible: true
+  description: Open common dev server ports and allow localhost traffic freely.
+  warning: null
+  default_policy: open
+  steps:
+    - type: pf_rule
+      action: pass
+      direction: both
+      target: all
+    - type: pf_rule
+      action: pass
+      direction: in
+      proto: tcp
+      port: [3000, 3001, 4200, 5000, 5173, 5174, 8000, 8080, 8443, 8888, 9000, 9090, 19006]
+      note: Common dev server ports
+
+- name: Gaming Mode
+  icon: gamecontroller.fill
+  category: network
+  subcategory: modes
+  risk: low
+  reversible: true
+  description: Optimize for low-latency gaming. Open common game ports, block background telemetry.
+  warning: null
+  default_policy: open
+  steps:
+    - type: pf_rule
+      action: pass
+      direction: out
+      target: all
+      flags: keep state
+    - type: pf_rule
+      action: block
+      direction: in
+      target: all
+    - type: pf_rule
+      action: pass
+      interface: lo0
+      direction: both
+    - type: pf_rule
+      action: pass
+      direction: in
+      proto: udp
+      port: [3478, 3479, 3480]
+      note: STUN/TURN for NAT traversal
+    - type: pf_rule
+      action: pass
+      direction: in
+      proto: [tcp, udp]
+      port_range: [27000, 27050]
+      note: Steam
+    - type: pf_rule
+      action: pass
+      direction: in
+      proto: [tcp, udp]
+      port_range: [9000, 9100]
+      note: Various game servers
+    - type: pf_rule
+      action: pass
+      direction: in
+      proto: udp
+      port: [5060, 5062]
+      note: Voice chat
+
+- name: Streaming Mode
+  icon: play.tv.fill
+  category: network
+  subcategory: modes
+  risk: safe
+  reversible: true
+  description: Prioritize streaming traffic. Block background updates and telemetry to free bandwidth.
+  warning: Software updates will be paused.
+  default_policy: open
+  steps:
+    - type: alf_block
+      service: softwareupdated
+    - type: alf_block
+      service: diagnosticd
+    - type: alf_block
+      service: analyticsd
+    - type: pf_rule
+      action: pass
+      direction: out
+      proto: tcp
+      port: [80, 443]
+      note: Streaming traffic
+    - type: pf_rule
+      action: pass
+      direction: out
+      proto: [tcp, udp]
+      port: 53
+      note: DNS
+
+- name: Presentation Mode
+  icon: tv.fill
+  category: network
+  subcategory: modes
+  risk: low
+  reversible: true
+  description: Block all notifications, background downloads, and non-essential traffic during presentations.
+  warning: Email, messaging, and cloud sync will pause.
+  default_policy: open
+  steps:
+    - type: alf_block
+      service: softwareupdated
+    - type: alf_block
+      service: diagnosticd
+    - type: alf_block
+      service: analyticsd
+    - type: alf_block
+      service: IMTransferAgent
+    - type: alf_block
+      service: apsd
+      note: Push notifications
+    - type: pf_rule
+      action: pass
+      direction: out
+      proto: tcp
+      port: [80, 443]
+    - type: pf_rule
+      action: pass
+      direction: out
+      proto: [tcp, udp]
+      port: 53
+
+- name: Travel/Untrusted WiFi
+  icon: airplane
+  category: network
+  subcategory: modes
+  risk: medium
+  reversible: true
+  description: Harden for untrusted networks. Block all incoming, force DNS over HTTPS, enable stealth.
+  warning: AirDrop and local services won't work.
+  default_policy: open
+  steps:
+    - type: alf_setting
+      key: stealthmode
+      value: true
+    - type: pf_rule
+      action: block
+      direction: in
+      target: all
+    - type: pf_rule
+      action: pass
+      interface: lo0
+      direction: both
+    - type: pf_rule
+      action: pass
+      direction: out
+      target: all
+      flags: keep state
+    - type: pf_rule
+      action: block
+      direction: in
+      proto: icmp
+      note: Block ping on untrusted network
+    - type: pf_rule
+      action: block
+      direction: out
+      proto: udp
+      port: 5353
+      note: Block mDNS broadcast on untrusted network
+
+- name: SSH Only
+  icon: terminal.fill
+  category: network
+  subcategory: modes
+  risk: high
+  reversible: true
+  description: Block everything except SSH inbound and DNS+web outbound. Headless server mode.
+  warning: Only SSH access works inbound. All other incoming services unreachable.
+  default_policy: ask
+  steps:
+    - type: pf_rule
+      action: block
+      direction: both
+      target: all
+    - type: pf_rule
+      action: pass
+      interface: lo0
+      direction: both
+    - type: pf_rule
+      action: pass
+      direction: out
+      proto: [tcp, udp]
+      port: 53
+    - type: pf_rule
+      action: pass
+      direction: in
+      proto: tcp
+      port: 22
+    - type: pf_rule
+      action: pass
+      direction: out
+      target: all
+      flags: keep state
+
+- name: Hotspot Sharing
+  icon: personalhotspot
+  category: network
+  subcategory: modes
+  risk: medium
+  reversible: true
+  description: Configure for sharing internet via personal hotspot. NAT and forwarding enabled.
+  warning: Other devices can route through your Mac's connection.
+  default_policy: ask
+  steps:
+    - type: pf_rule
+      action: pass
+      direction: both
+      target: all
+    - type: pf_nat
+      interface: en0
+      note: NAT outbound on primary interface
+
+- name: Download Mode
+  icon: arrow.down.circle.fill
+  category: network
+  subcategory: modes
+  risk: safe
+  reversible: true
+  description: Allow outbound downloads, block telemetry and unnecessary services. Maximize bandwidth.
+  warning: null
+  default_policy: open
+  steps:
+    - type: alf_block
+      service: diagnosticd
+    - type: alf_block
+      service: analyticsd
+    - type: alf_block
+      service: assistantd
+    - type: pf_rule
+      action: pass
+      direction: out
+      target: all
+    - type: pf_rule
+      action: block
+      direction: in
+      target: all
+    - type: pf_rule
+      action: pass
+      interface: lo0
+      direction: both
+
+- name: Tethering Saver
+  icon: antenna.radiowaves.left.and.right
+  category: network
+  subcategory: modes
+  risk: medium
+  reversible: true
+  description: Minimize data usage on metered connections. Block updates, cloud sync, telemetry, large downloads.
+  warning: iCloud sync, software updates, and background downloads will be blocked.
+  default_policy: open
+  steps:
+    - type: alf_block
+      service: softwareupdated
+    - type: alf_block
+      service: diagnosticd
+    - type: alf_block
+      service: analyticsd
+    - type: alf_block
+      service: nsurlsessiond
+      note: Background downloads
+    - type: alf_block
+      service: cloudd
+      note: iCloud sync
+    - type: alf_block
+      service: bird
+      note: iCloud Drive daemon
+
+- name: Quiet Hours
+  icon: moon.fill
+  category: network
+  subcategory: modes
+  risk: low
+  reversible: true
+  description: Block non-essential background traffic during sleep/quiet hours. Keep messaging alive.
+  warning: Software updates and iCloud sync pause.
+  default_policy: open
+  steps:
+    - type: alf_block
+      service: softwareupdated
+    - type: alf_block
+      service: diagnosticd
+    - type: alf_block
+      service: analyticsd
+    - type: alf_block
+      service: cloudd
+    - type: pf_rule
+      action: pass
+      direction: out
+      target: all
+      flags: keep state
