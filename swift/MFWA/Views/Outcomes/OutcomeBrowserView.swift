@@ -36,7 +36,7 @@ struct OutcomeBrowserView: View {
         }
         .task { await viewModel.load() }
         .sheet(item: $selectedOutcome) { outcome in
-            OutcomeDetailSheet(outcome: outcome)
+            OutcomeExecutionView(outcome: outcome)
         }
     }
 

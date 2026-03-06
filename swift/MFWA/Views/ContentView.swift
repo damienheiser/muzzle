@@ -20,6 +20,10 @@ struct ContentView: View {
                 }
             }
 
+            // Notification banners overlay
+            NotificationOverlay(manager: NotificationManager.shared)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+
             // Toast overlay
             if let toast = appViewModel.toastMessage {
                 ToastView(message: toast, isError: appViewModel.toastIsError)
@@ -48,6 +52,8 @@ struct ContentView: View {
             DashboardView()
         case .outcomes:
             OutcomeBrowserView()
+        case .ruleEditor:
+            AtomicRuleEditorView()
         case .pfRules:
             PFRulesView()
         case .alfRules:

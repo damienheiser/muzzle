@@ -6,6 +6,7 @@ enum SidebarItem: String, CaseIterable, Identifiable, Hashable {
 
     // Firewall
     case outcomes = "Outcomes"
+    case ruleEditor = "Rule Editor"
     case pfRules = "PF Rules"
     case alfRules = "ALF Rules"
     case activeConnections = "Connections"
@@ -29,6 +30,7 @@ enum SidebarItem: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .dashboard: return "shield.checkered"
         case .outcomes: return "wand.and.stars"
+        case .ruleEditor: return "hammer.fill"
         case .pfRules: return "flame.fill"
         case .alfRules: return "app.badge.checkmark"
         case .activeConnections: return "point.3.connected.trianglepath.dotted"
@@ -46,7 +48,7 @@ enum SidebarItem: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .dashboard:
             return .overview
-        case .outcomes, .pfRules, .alfRules, .activeConnections:
+        case .outcomes, .ruleEditor, .pfRules, .alfRules, .activeConnections:
             return .firewall
         case .services, .trafficMonitor, .adBlocker:
             return .intelligence
