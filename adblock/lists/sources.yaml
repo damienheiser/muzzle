@@ -1,0 +1,168 @@
+# Ad Blocker — List Sources
+# mfwa automatically downloads and compiles these into its blocking engine.
+# Lists update every 24 hours by default.
+
+lists:
+  # === Comprehensive ===
+  - id: oisd-big
+    name: OISD Big
+    url: https://big.oisd.nl/domainswild
+    format: domains
+    category: comprehensive
+    entries_approx: 200000
+    enabled: true
+    description: >
+      The most comprehensive blocklist available. Combines 100+ source lists
+      into one deduplicated, validated list. Blocks ads, tracking, malware,
+      and phishing.
+
+  - id: steven-black-unified
+    name: Steven Black Unified
+    url: https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts
+    format: hosts
+    category: comprehensive
+    entries_approx: 90000
+    enabled: true
+    description: >
+      Unified hosts file merging adware, malware, fakenews, gambling, and
+      social media block sources. Well-maintained and widely used.
+
+  # === Advertising ===
+  - id: easylist
+    name: EasyList
+    url: https://easylist.to/easylist/easylist.txt
+    format: abp
+    category: advertising
+    entries_approx: 70000
+    enabled: true
+    description: >
+      The primary filter list used by AdBlock Plus, uBlock Origin, and others.
+      Removes most adverts from international web pages.
+
+  - id: adguard-dns
+    name: AdGuard DNS Filter
+    url: https://adguardteam.github.io/HostlistsRegistry/assets/filter_1.txt
+    format: hosts
+    category: advertising
+    entries_approx: 50000
+    enabled: true
+    description: >
+      AdGuard's DNS-level ad blocking list. Optimized for DNS-based filtering.
+
+  - id: peter-lowe
+    name: Peter Lowe's Ad List
+    url: https://pgl.yoyo.org/adservers/serverlist.php?hostformat=hosts&showintro=0&mimetype=plaintext
+    format: hosts
+    category: advertising
+    entries_approx: 3000
+    enabled: true
+    description: >
+      Conservative, hand-curated list of ad servers. Very low false positive rate.
+      Good for people who want minimal blocking with high confidence.
+
+  # === Tracking / Privacy ===
+  - id: easyprivacy
+    name: EasyPrivacy
+    url: https://easylist.to/easylist/easyprivacy.txt
+    format: abp
+    category: tracking
+    entries_approx: 25000
+    enabled: true
+    description: >
+      Supplementary filter list for EasyList. Removes all forms of tracking
+      from the internet including web analytics and tracking pixels.
+
+  - id: adguard-tracking
+    name: AdGuard Tracking Protection
+    url: https://adguardteam.github.io/HostlistsRegistry/assets/filter_4.txt
+    format: hosts
+    category: tracking
+    entries_approx: 30000
+    enabled: false
+    description: >
+      AdGuard's tracking protection list. Comprehensive but may overlap
+      with EasyPrivacy. Enable if you want extra coverage.
+
+  # === Malware / Phishing ===
+  - id: phishing-army
+    name: Phishing Army Extended
+    url: https://phishing.army/download/phishing_army_blocklist_extended.txt
+    format: domains
+    category: malware
+    entries_approx: 10000
+    enabled: true
+    description: >
+      Aggregated phishing domain blocklist from multiple sources.
+
+  - id: urlhaus
+    name: URLhaus Malicious URLs
+    url: https://urlhaus.abuse.ch/downloads/hostfile/
+    format: hosts
+    category: malware
+    entries_approx: 30000
+    enabled: true
+    description: >
+      Malicious URL blocklist from abuse.ch. Updated frequently.
+
+  - id: threat-intelligence
+    name: Threat Intelligence Feeds
+    url: https://osint.digitalside.it/Threat-Intel/lists/latestdomains.txt
+    format: domains
+    category: malware
+    entries_approx: 5000
+    enabled: false
+    description: >
+      Real-time threat intelligence feed. May have false positives.
+
+  # === Social Media ===
+  - id: steven-black-social
+    name: Steven Black Social Media
+    url: https://raw.githubusercontent.com/StevenBlack/hosts/master/alternates/social/hosts
+    format: hosts
+    category: social
+    entries_approx: 5000
+    enabled: false
+    description: >
+      Blocks social media domains. Only enable if you want to block
+      Facebook, Instagram, TikTok, etc. at the network level.
+
+  # === Annoyances ===
+  - id: fanboy-annoyance
+    name: Fanboy's Annoyance List
+    url: https://easylist.to/easylist/fanboy-annoyance.txt
+    format: abp
+    category: annoyances
+    entries_approx: 15000
+    enabled: false
+    description: >
+      Blocks cookie banners, newsletter popups, push notification prompts,
+      and other annoyances. May break some site functionality.
+
+  # === Crypto / Scams ===
+  - id: nocoin
+    name: NoCoin Filter List
+    url: https://raw.githubusercontent.com/nicehash/NoCoin/master/hosts.txt
+    format: hosts
+    category: crypto
+    entries_approx: 1000
+    enabled: true
+    description: >
+      Blocks browser-based cryptocurrency miners and cryptojacking scripts.
+
+# === Update Configuration ===
+update:
+  interval: 24h
+  retry_on_fail: 3
+  timeout: 30s
+  parallel_downloads: 4
+  on_failure: keep_previous
+  notify_on_update: false
+
+# === Compilation ===
+compile:
+  dedup: true
+  validate_domains: true
+  strip_comments: true
+  output_format: bloom_filter_plus_hashset
+  bloom_filter_fp_rate: 0.0001
+  exclude_whitelisted: true

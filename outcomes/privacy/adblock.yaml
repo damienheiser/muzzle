@@ -1,0 +1,198 @@
+# Privacy — Ad Blocker Outcomes
+# Network-level ad blocking using public blocklists
+
+- name: Enable Ad Blocker
+  icon: shield.checkered
+  category: privacy
+  subcategory: adblock
+  risk: safe
+  reversible: true
+  description: Turn on network-level ad blocking using curated public blocklists. Blocks ads in ALL apps, not just browsers.
+  warning: null
+  default_policy: open
+  options:
+    - key: lists_preset
+      label: Blocking Level
+      type: picker
+      default: standard
+      options:
+        - value: conservative
+          label: Conservative
+          description: Only hand-curated lists (Peter Lowe's). ~3K domains. Minimal false positives.
+        - value: standard
+          label: Standard
+          description: Major lists (EasyList, AdGuard, Steven Black). ~200K domains. Good balance.
+        - value: aggressive
+          label: Aggressive
+          description: All lists including OISD Big. ~500K domains. May have false positives.
+    - key: block_malware
+      label: Block Malware/Phishing
+      type: toggle
+      default: true
+      description: Include malware and phishing domain lists
+    - key: show_block_page
+      label: Show Block Page in Browser
+      type: toggle
+      default: true
+      description: Show an informative page when ads are blocked (vs silent failure)
+    - key: auto_update
+      label: Auto-Update Lists
+      type: toggle
+      default: true
+      description: Automatically update blocklists every 24 hours
+  steps:
+    - type: adblock_enable
+      preset: "{{lists_preset}}"
+      malware: "{{block_malware}}"
+      block_page: "{{show_block_page}}"
+      auto_update: "{{auto_update}}"
+
+- name: Disable Ad Blocker
+  icon: shield.slash
+  category: privacy
+  subcategory: adblock
+  risk: safe
+  reversible: true
+  description: Turn off network-level ad blocking. All domains pass through.
+  warning: null
+  default_policy: open
+  steps:
+    - type: adblock_disable
+
+- name: Aggressive Ad Blocking
+  icon: shield.lefthalf.filled.badge.checkmark
+  category: privacy
+  subcategory: adblock
+  risk: low
+  reversible: true
+  description: Enable ALL available blocklists including experimental ones. Maximum blocking.
+  warning: Some websites may break. Use the browser extension to unblock specific sites.
+  default_policy: open
+  steps:
+    - type: adblock_enable
+      preset: aggressive
+      malware: true
+      block_page: true
+      enable_lists:
+        - oisd-big
+        - steven-black-unified
+        - easylist
+        - easyprivacy
+        - adguard-dns
+        - adguard-tracking
+        - peter-lowe
+        - phishing-army
+        - urlhaus
+        - nocoin
+        - fanboy-annoyance
+
+- name: Conservative Ad Blocking
+  icon: shield.lefthalf.filled
+  category: privacy
+  subcategory: adblock
+  risk: safe
+  reversible: true
+  description: Only block domains on hand-curated lists. Extremely low false positive rate.
+  warning: null
+  default_policy: open
+  steps:
+    - type: adblock_enable
+      preset: conservative
+      malware: true
+      block_page: true
+      enable_lists:
+        - peter-lowe
+        - phishing-army
+
+- name: Malware/Phishing Protection Only
+  icon: exclamationmark.shield.fill
+  category: privacy
+  subcategory: adblock
+  risk: safe
+  reversible: true
+  description: Don't block ads, but block known malware and phishing domains.
+  warning: null
+  default_policy: open
+  steps:
+    - type: adblock_enable
+      preset: custom
+      malware: true
+      block_page: true
+      enable_lists:
+        - phishing-army
+        - urlhaus
+        - nocoin
+
+- name: Block Social Media Entirely
+  icon: person.2.slash.fill
+  category: privacy
+  subcategory: adblock
+  risk: medium
+  reversible: true
+  description: Network-level block of all social media platforms.
+  warning: Facebook, Instagram, TikTok, Twitter/X, Reddit, and others will be completely inaccessible.
+  default_policy: ask
+  steps:
+    - type: adblock_enable_list
+      list_id: steven-black-social
+    - type: pf_block_destinations
+      destinations:
+        - "*.facebook.com"
+        - "*.fbcdn.net"
+        - "*.instagram.com"
+        - "*.cdninstagram.com"
+        - "*.tiktok.com"
+        - "*.tiktokcdn.com"
+        - "*.twitter.com"
+        - "*.x.com"
+        - "*.twimg.com"
+        - "*.reddit.com"
+        - "*.redditmedia.com"
+        - "*.snapchat.com"
+        - "*.pinterest.com"
+        - "*.linkedin.com"
+
+- name: Allow Ads on Current Site
+  icon: hand.thumbsup.fill
+  category: privacy
+  subcategory: adblock
+  risk: safe
+  reversible: true
+  description: Whitelist the current website from ad blocking. Supports the site with ads.
+  warning: null
+  default_policy: open
+  parameters:
+    - name: domain
+      type: text_input
+      label: Domain to allow ads on
+    - name: duration
+      type: picker
+      label: Duration
+      default: permanent
+      options:
+        - value: "5m"
+          label: 5 minutes
+        - value: "1h"
+          label: 1 hour
+        - value: session
+          label: This session
+        - value: permanent
+          label: Always
+  steps:
+    - type: adblock_override
+      domain: "{{domain}}"
+      action: allow
+      duration: "{{duration}}"
+
+- name: Update All Blocklists Now
+  icon: arrow.clockwise.circle.fill
+  category: privacy
+  subcategory: adblock
+  risk: safe
+  reversible: false
+  description: Force an immediate update of all enabled blocklists.
+  warning: null
+  default_policy: open
+  steps:
+    - type: adblock_update_lists
+      force: true

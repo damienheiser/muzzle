@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blocked by mfwa</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --card: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --accent: #58a6ff;
+    --green: #3fb950;
+    --orange: #d29922;
+    --red: #f85149;
+    --radius: 12px;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f6f8fa;
+      --card: #ffffff;
+      --border: #d0d7de;
+      --text: #1f2328;
+      --text-muted: #656d76;
+      --accent: #0969da;
+      --green: #1a7f37;
+      --orange: #9a6700;
+      --red: #cf222e;
+    }
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  .container {
+    max-width: 520px;
+    width: 100%;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+    text-align: center;
+  }
+  .shield {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 20px;
+    background: linear-gradient(135deg, var(--accent), #a371f7);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.05); opacity: 0.9; }
+  }
+  h1 {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .subtitle {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin-bottom: 24px;
+  }
+  .details {
+    background: var(--bg);
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 24px;
+    text-align: left;
+  }
+  .detail-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+  }
+  .detail-row:last-child { border-bottom: none; }
+  .detail-label { color: var(--text-muted); }
+  .detail-value {
+    font-family: "SF Mono", SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    color: var(--text);
+    max-width: 280px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .category-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .cat-advertising { background: var(--orange); color: #000; }
+  .cat-tracking { background: var(--red); color: #fff; }
+  .cat-malware { background: var(--red); color: #fff; }
+  .cat-social { background: #8957e5; color: #fff; }
+  .cat-other { background: var(--border); color: var(--text); }
+
+  .actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 16px;
+  }
+  .btn {
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover { border-color: var(--accent); background: var(--bg); }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .btn-primary:hover { opacity: 0.9; background: var(--accent); }
+  .btn-danger {
+    border-color: var(--red);
+    color: var(--red);
+  }
+  .btn-danger:hover { background: var(--red); color: #fff; }
+  .btn-subtle {
+    border: none;
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+  .btn-subtle:hover { color: var(--text); }
+
+  .stats {
+    color: var(--text-muted);
+    font-size: 12px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .stats span { color: var(--green); font-weight: 600; }
+
+  .unblock-success {
+    display: none;
+    background: var(--green);
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    font-weight: 500;
+    animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn {
+    from { transform: translateY(-10px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .spinner {
+    display: none;
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="card">
+    <div class="shield">&#x1F6E1;</div>
+    <h1>Blocked by mfwa</h1>
+    <p class="subtitle">This request was blocked by your firewall's ad blocker.</p>
+
+    <div class="details">
+      <div class="detail-row">
+        <span class="detail-label">Domain</span>
+        <span class="detail-value" id="blocked-domain">—</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Category</span>
+        <span id="blocked-category"><span class="category-badge cat-other">—</span></span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Matched List</span>
+        <span class="detail-value" id="blocked-list">—</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Requested By</span>
+        <span class="detail-value" id="blocked-requester">—</span>
+      </div>
+    </div>
+
+    <div class="unblock-success" id="success-msg">
+      Unblocked. Reloading...
+    </div>
+
+    <div class="actions" id="action-buttons">
+      <button class="btn" onclick="unblock('5m')">Unblock 5 min</button>
+      <button class="btn" onclick="unblock('1h')">Unblock 1 hour</button>
+      <button class="btn btn-primary" onclick="unblock('permanent')">Always Allow</button>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-subtle" onclick="window.history.back()">Go Back</button>
+      <button class="btn btn-subtle" onclick="reportFP()">Report False Positive</button>
+    </div>
+
+    <div class="stats">
+      <span id="stat-blocked">0</span> requests blocked today
+      &middot;
+      <span id="stat-saved">0 KB</span> saved
+    </div>
+  </div>
+</div>
+
+<script>
+  // The proxy injects these values when serving the page
+  const MFWA_API = 'http://127.0.0.1:9876/api/v1';
+  const blockedDomain = '{{BLOCKED_DOMAIN}}';
+  const blockedList = '{{BLOCKED_LIST}}';
+  const blockedCategory = '{{BLOCKED_CATEGORY}}';
+  const blockedRequester = '{{BLOCKED_REQUESTER}}';
+  const originalUrl = '{{ORIGINAL_URL}}';
+
+  // Populate details
+  document.getElementById('blocked-domain').textContent = blockedDomain;
+  document.getElementById('blocked-list').textContent = blockedList;
+  document.getElementById('blocked-requester').textContent = blockedRequester;
+
+  // Set category badge
+  const catEl = document.getElementById('blocked-category');
+  const catClass = {
+    'advertising': 'cat-advertising',
+    'tracking': 'cat-tracking',
+    'malware': 'cat-malware',
+    'social': 'cat-social',
+  }[blockedCategory.toLowerCase()] || 'cat-other';
+  catEl.innerHTML = `<span class="category-badge ${catClass}">${blockedCategory}</span>`;
+
+  // Fetch stats
+  fetch(`${MFWA_API}/adblock/status`)
+    .then(r => r.json())
+    .then(data => {
+      document.getElementById('stat-blocked').textContent =
+        (data.blocked_today || 0).toLocaleString();
+      document.getElementById('stat-saved').textContent =
+        formatBytes(data.bytes_saved_today || 0);
+    })
+    .catch(() => {});
+
+  function formatBytes(bytes) {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / 1048576).toFixed(1) + ' MB';
+  }
+
+  function unblock(duration) {
+    const buttons = document.getElementById('action-buttons');
+    buttons.style.opacity = '0.5';
+    buttons.style.pointerEvents = 'none';
+
+    fetch(`${MFWA_API}/adblock/override`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        domain: blockedDomain,
+        action: 'allow',
+        duration: duration,
+      }),
+    })
+    .then(r => {
+      if (r.ok) {
+        const msg = document.getElementById('success-msg');
+        msg.style.display = 'block';
+        msg.textContent = duration === 'permanent'
+          ? 'Permanently allowed. Reloading...'
+          : `Allowed for ${duration}. Reloading...`;
+        setTimeout(() => {
+          window.location.href = originalUrl || `https://${blockedDomain}/`;
+        }, 800);
+      }
+    })
+    .catch(() => {
+      buttons.style.opacity = '1';
+      buttons.style.pointerEvents = 'auto';
+      alert('Could not reach mfwa daemon. Is it running?');
+    });
+  }
+
+  function reportFP() {
+    fetch(`${MFWA_API}/adblock/report`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        domain: blockedDomain,
+        list: blockedList,
+        type: 'false_positive',
+      }),
+    })
+    .then(() => alert('Thanks! False positive reported.'))
+    .catch(() => alert('Could not reach mfwa daemon.'));
+  }
+</script>
+
+<!-- Graceful degradation: noscript form for when JS is disabled -->
+<noscript>
+<style>
+  .actions, .stats, script { display: none !important; }
+  .noscript-form { margin-top: 16px; text-align: center; }
+  .noscript-form a {
+    display: inline-block;
+    padding: 8px 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    text-decoration: none;
+    margin: 4px;
+  }
+</style>
+<div class="noscript-form">
+  <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 8px;">
+    JavaScript is disabled. Use these links to manage blocks:
+  </p>
+  <a href="http://127.0.0.1:9876/adblock/allow?domain={{BLOCKED_DOMAIN}}&duration=5m">Unblock 5 min</a>
+  <a href="http://127.0.0.1:9876/adblock/allow?domain={{BLOCKED_DOMAIN}}&duration=1h">Unblock 1 hour</a>
+  <a href="http://127.0.0.1:9876/adblock/allow?domain={{BLOCKED_DOMAIN}}&duration=permanent">Always Allow</a>
+</div>
+</noscript>
+
+</body>
+</html>
