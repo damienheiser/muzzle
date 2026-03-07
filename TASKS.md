@@ -31,13 +31,13 @@ Source of truth for all work items.
 
 | # | Capability | Priority | Layer | Status |
 |---|-----------|----------|-------|--------|
-| 1 | Apple Service Database | P0 | Swift+YAML | Schema done, 5 seeds |
-| 2 | PF Manager | P0 | Swift | Not started |
-| 3 | ALF Manager | P0 | Swift | Not started |
-| 4 | Outcome Engine | P0 | Swift | 119 presets defined |
-| 5 | Telemetry Blocker | P0 | Swift+PF | 20 outcomes defined |
-| 6 | SwiftUI App Shell | P0 | Swift | Not started |
-| 7 | Notification/Ask System | P0 | Swift | Architecture done |
+| 1 | Apple Service Database | P0 | Swift+YAML | **DONE** — 31 services, loader, browser |
+| 2 | PF Manager | P0 | Swift | **DONE** — full actor service |
+| 3 | ALF Manager | P0 | Swift | **DONE** — full actor service |
+| 4 | Outcome Engine | P0 | Swift | **DONE** — engine, execution, rollback |
+| 5 | Telemetry Blocker | P0 | Swift+PF | In progress |
+| 6 | SwiftUI App Shell | P0 | Swift | **DONE** — MVVM, design system, 13 views |
+| 7 | Notification/Ask System | P0 | Swift | **DONE** — 4-tier, auto-block, banners |
 | 8 | MITM Proxy Daemon | P0 | Python | Not started |
 | 9 | Pattern Matcher | P0 | Python | WAF rules designed |
 | 10 | WAF Continuous Monitor | P1 | Python | Architecture done |
@@ -51,7 +51,7 @@ Source of truth for all work items.
 | 18 | User-Intent Detector | P2 | Swift | Not started |
 | 19 | Drift Monitor | P2 | Swift | Not started |
 | 20 | Alerting | P2 | Swift | Not started |
-| 21 | Atomic Rule Editor | P0 | Swift | Schema done |
+| 21 | Atomic Rule Editor | P0 | Swift | **DONE** — builder, preview, dry-run, apply |
 | 22 | Network Ad Blocker | P1 | Python+Swift | Architecture done, block page + lists done |
 | 23 | Browser Extensions | P1 | JS | Shared core + Chrome/Firefox/Safari done |
 
@@ -94,7 +94,7 @@ Source of truth for all work items.
 24. User-Intent Detector
 25. Drift Monitor + Alerting
 
-## Lunation 1 — IN PROGRESS
+## Lunation 1 — COMPLETE
 
 - [x] **SwiftUI App Shell**
   - [x] Create Swift Package (macOS 15+, swift-tools-version 6.0, Yams dependency)
@@ -136,11 +136,39 @@ Source of truth for all work items.
 - [x] **Services**
   - [x] ShellExecutor actor (execute, executeWithPrivileges, Swift 6 strict concurrency)
   - [x] OutcomeLoader actor (YAML directory scan, search, category grouping)
-- [ ] Outcome execution engine (Phase 2 — requires wiring outcomes to PF/ALF services)
+- [x] Outcome execution engine (wired in Lunation 2)
 
-## Lunation 2 — Next Up
+## Lunation 2 — IN PROGRESS
 
-- [ ] Outcome Engine (execute step sequences against PF/ALF)
-- [ ] Notification/Ask System (banner notifications, auto-block timer)
-- [ ] Atomic Rule Editor (full PF/ALF rule builder UI)
-- [ ] Telemetry Blocker (wire up telemetry outcomes)
+- [x] **Outcome Engine**
+  - [x] ExecutionContext (template resolution, conditional evaluation)
+  - [x] ExecutionResult / StepResult / ExecutionRecord types
+  - [x] OutcomeEngine actor (pf_rule, pf_block_destinations, pf_allow_destinations, alf_block, alf_allow, alf_setting, shell steps)
+  - [x] Batch PF rule application with dry-run validation
+  - [x] Conditional step evaluation from option values
+  - [x] ALF service name → binary path resolution via ServiceDatabase
+  - [x] Execution history and rollback support
+  - [x] OutcomeExecutionViewModel (prepare → confirm → execute → result flow)
+  - [x] OutcomeExecutionView (options/parameters config, steps preview, live results, undo)
+  - [x] Wire OutcomeBrowserView to launch OutcomeExecutionView
+- [x] **Notification/Ask System**
+  - [x] NotificationManager (@MainActor, 4-tier routing: silent/banner/inline/modal)
+  - [x] Policy-based routing (open → silent, ask+low → banner, ask+medium → inline, restricted/critical → modal)
+  - [x] Auto-block timer (15s default countdown)
+  - [x] Decision memory (remember user choices for repeated scenarios)
+  - [x] macOS UNUserNotificationCenter integration
+  - [x] NotificationBannerView (countdown ring, allow/block/dismiss buttons)
+  - [x] NotificationOverlay (stacked banners at top of app)
+  - [x] Wired into ContentView ZStack
+- [x] **Atomic Rule Editor**
+  - [x] AtomicPFRule model (generates ruleString from builder fields)
+  - [x] PFAction/PFDirection/PFProtocol enums
+  - [x] AtomicRuleEditorView (HSplitView: builder form + session rules list)
+  - [x] Live rule preview with text selection
+  - [x] Dry-run validation against pfctl
+  - [x] Apply to anchor with cumulative session rules
+  - [x] Added ruleEditor sidebar item with routing
+- [ ] **Telemetry Blocker**
+  - [ ] Wire telemetry outcome presets to execution engine
+  - [ ] Quick-execute buttons for common telemetry blocks
+  - [ ] Telemetry status dashboard widget
