@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Muzzle — macOS Network Firewall & Traffic Inspector</title>
+    <meta name="description" content="Muzzle muzzles your traffic. A native macOS firewall with deep packet inspection, AI-powered analysis, ad blocking, and place-aware networking.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #1A1A2E;
+            --deep: #16213E;
+            --mid: #0F3460;
+            --teal: #00D4AA;
+            --teal-dim: #00B894;
+            --white: #F8F9FA;
+            --gray: #ADB5BD;
+            --dark-gray: #6C757D;
+            --red: #E74C3C;
+            --orange: #F39C12;
+            --card-bg: rgba(255,255,255,0.04);
+            --card-border: rgba(255,255,255,0.08);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--navy);
+            color: var(--white);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+        a { color: var(--teal); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+
+        /* Nav */
+        nav {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+            background: rgba(26,26,46,0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--card-border);
+            padding: 0 2rem;
+        }
+        nav .inner {
+            max-width: 1200px; margin: 0 auto;
+            display: flex; align-items: center; justify-content: space-between;
+            height: 64px;
+        }
+        nav .logo {
+            font-weight: 800; font-size: 1.4rem;
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+        nav .logo span { color: var(--teal); }
+        nav .links { display: flex; gap: 2rem; }
+        nav .links a { color: var(--gray); font-size: 0.9rem; font-weight: 500; }
+        nav .links a:hover { color: var(--white); text-decoration: none; }
+        .btn {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            padding: 0.65rem 1.5rem; border-radius: 8px;
+            font-weight: 600; font-size: 0.95rem;
+            transition: all 0.2s; cursor: pointer; border: none;
+        }
+        .btn-primary {
+            background: var(--teal); color: var(--navy);
+        }
+        .btn-primary:hover { background: var(--teal-dim); text-decoration: none; }
+        .btn-outline {
+            background: transparent; color: var(--teal);
+            border: 1.5px solid var(--teal);
+        }
+        .btn-outline:hover { background: rgba(0,212,170,0.1); text-decoration: none; }
+
+        /* Hero */
+        .hero {
+            min-height: 100vh; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; text-align: center;
+            padding: 8rem 2rem 4rem;
+            background: radial-gradient(ellipse at 50% 0%, rgba(0,212,170,0.08) 0%, transparent 60%);
+        }
+        .hero .badge {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            padding: 0.4rem 1rem; border-radius: 20px;
+            background: rgba(0,212,170,0.1); border: 1px solid rgba(0,212,170,0.2);
+            font-size: 0.8rem; color: var(--teal); font-weight: 500;
+            margin-bottom: 2rem;
+        }
+        .hero h1 {
+            font-size: clamp(3rem, 7vw, 5rem); font-weight: 900;
+            line-height: 1.1; margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, var(--white) 0%, var(--teal) 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .hero .subtitle {
+            font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+            color: var(--gray); max-width: 600px; margin-bottom: 2.5rem;
+        }
+        .hero .actions { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+        .hero .platform {
+            margin-top: 1.5rem; font-size: 0.85rem; color: var(--dark-gray);
+        }
+
+        /* App Preview */
+        .app-preview {
+            max-width: 1000px; margin: -2rem auto 0; padding: 0 2rem;
+        }
+        .app-preview .window {
+            background: var(--deep);
+            border: 1px solid var(--card-border);
+            border-radius: 12px; overflow: hidden;
+            box-shadow: 0 40px 80px rgba(0,0,0,0.5);
+        }
+        .app-preview .titlebar {
+            display: flex; align-items: center; gap: 8px;
+            padding: 12px 16px; background: rgba(0,0,0,0.3);
+        }
+        .app-preview .dot {
+            width: 12px; height: 12px; border-radius: 50%;
+        }
+        .app-preview .dot.red { background: #FF5F57; }
+        .app-preview .dot.yellow { background: #FFBD2E; }
+        .app-preview .dot.green { background: #28CA41; }
+        .app-preview .screenshot {
+            padding: 2rem;
+            display: grid; grid-template-columns: 200px 1fr; gap: 1rem;
+            min-height: 400px;
+        }
+        .app-preview .sidebar-mock {
+            background: rgba(0,0,0,0.2); border-radius: 8px; padding: 1rem;
+        }
+        .app-preview .sidebar-mock .item {
+            padding: 0.5rem 0.75rem; border-radius: 6px; margin-bottom: 0.25rem;
+            font-size: 0.8rem; color: var(--gray); display: flex; align-items: center; gap: 0.5rem;
+        }
+        .app-preview .sidebar-mock .item.active {
+            background: rgba(0,212,170,0.15); color: var(--teal);
+        }
+        .app-preview .sidebar-mock .cat {
+            font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em;
+            color: var(--dark-gray); margin: 0.75rem 0 0.25rem; padding: 0 0.75rem;
+        }
+        .app-preview .main-mock {
+            background: rgba(0,0,0,0.1); border-radius: 8px; padding: 1.5rem;
+        }
+        .app-preview .stat-row {
+            display: flex; gap: 1rem; margin-bottom: 1.5rem;
+        }
+        .app-preview .stat-pill {
+            padding: 0.5rem 1rem; border-radius: 6px;
+            background: rgba(0,212,170,0.08); border: 1px solid rgba(0,212,170,0.15);
+            flex: 1; text-align: center;
+        }
+        .app-preview .stat-pill .val {
+            font-size: 1.5rem; font-weight: 700; color: var(--teal);
+        }
+        .app-preview .stat-pill .lbl {
+            font-size: 0.7rem; color: var(--dark-gray); text-transform: uppercase;
+        }
+        .app-preview .traffic-rows { display: flex; flex-direction: column; gap: 0.25rem; }
+        .app-preview .traffic-row {
+            display: flex; gap: 1rem; align-items: center;
+            padding: 0.4rem 0.75rem; border-radius: 4px; font-size: 0.75rem;
+            background: rgba(255,255,255,0.02);
+        }
+        .app-preview .traffic-row .host { flex: 1; color: var(--white); }
+        .app-preview .traffic-row .method { color: var(--teal); width: 40px; }
+        .app-preview .traffic-row .status { width: 30px; text-align: center; }
+        .app-preview .traffic-row .status.ok { color: #28CA41; }
+        .app-preview .traffic-row .status.warn { color: var(--orange); }
+        .app-preview .traffic-row .status.bad { color: var(--red); }
+        .app-preview .traffic-row .alert { color: var(--orange); }
+
+        /* Features Section */
+        section { padding: 6rem 2rem; }
+        .section-inner { max-width: 1200px; margin: 0 auto; }
+        .section-title {
+            text-align: center; margin-bottom: 4rem;
+        }
+        .section-title h2 {
+            font-size: 2.5rem; font-weight: 800; margin-bottom: 0.75rem;
+        }
+        .section-title p { color: var(--gray); font-size: 1.1rem; max-width: 500px; margin: 0 auto; }
+
+        .features-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+        .feature-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px; padding: 2rem;
+            transition: border-color 0.2s;
+        }
+        .feature-card:hover { border-color: rgba(0,212,170,0.3); }
+        .feature-card .icon {
+            width: 48px; height: 48px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; margin-bottom: 1.25rem;
+        }
+        .feature-card h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.5rem; }
+        .feature-card p { color: var(--gray); font-size: 0.95rem; }
+        .feature-card .tag {
+            display: inline-block; font-size: 0.7rem; font-weight: 600;
+            padding: 0.2rem 0.5rem; border-radius: 4px; margin-top: 0.75rem;
+        }
+        .tag-python { background: rgba(54,136,199,0.15); color: #3688C7; }
+        .tag-swift { background: rgba(240,81,56,0.15); color: #F05138; }
+        .tag-ai { background: rgba(168,85,247,0.15); color: #A855F7; }
+
+        /* Stats */
+        .stats-bar {
+            display: flex; justify-content: center; gap: 4rem;
+            padding: 3rem 2rem; flex-wrap: wrap;
+        }
+        .stat { text-align: center; }
+        .stat .num {
+            font-size: 3rem; font-weight: 900; color: var(--teal);
+            font-variant-numeric: tabular-nums;
+        }
+        .stat .label { color: var(--dark-gray); font-size: 0.9rem; }
+
+        /* Architecture */
+        .arch-section { background: var(--deep); }
+        .arch-diagram {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;
+            max-width: 800px; margin: 0 auto;
+        }
+        .arch-box {
+            text-align: center; padding: 1.5rem;
+            background: var(--card-bg); border: 1px solid var(--card-border);
+            border-radius: 8px;
+        }
+        .arch-box h4 { font-size: 0.9rem; margin-bottom: 0.25rem; }
+        .arch-box p { font-size: 0.75rem; color: var(--dark-gray); }
+        .arch-box.span-3 { grid-column: span 3; }
+
+        /* Install */
+        .install-section { text-align: center; }
+        .install-block {
+            max-width: 700px; margin: 0 auto;
+            background: rgba(0,0,0,0.3); border: 1px solid var(--card-border);
+            border-radius: 12px; padding: 2rem; text-align: left;
+        }
+        .install-block pre {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem; color: var(--teal); overflow-x: auto;
+            line-height: 1.8;
+        }
+        .install-block .comment { color: var(--dark-gray); }
+
+        /* CTA */
+        .cta {
+            text-align: center; padding: 6rem 2rem;
+            background: radial-gradient(ellipse at 50% 100%, rgba(0,212,170,0.06) 0%, transparent 60%);
+        }
+        .cta h2 { font-size: 2.5rem; font-weight: 800; margin-bottom: 1rem; }
+        .cta p { color: var(--gray); margin-bottom: 2rem; max-width: 500px; margin-left: auto; margin-right: auto; }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--card-border);
+            padding: 2rem;
+            text-align: center; color: var(--dark-gray); font-size: 0.85rem;
+        }
+        footer a { color: var(--gray); }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            nav .links { display: none; }
+            .app-preview .screenshot { grid-template-columns: 1fr; }
+            .app-preview .sidebar-mock { display: none; }
+            .arch-diagram { grid-template-columns: 1fr; }
+            .arch-box.span-3 { grid-column: span 1; }
+            .stats-bar { gap: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="inner">
+            <div class="logo"><span>MUZZLE</span></div>
+            <div class="links">
+                <a href="#features">Features</a>
+                <a href="#architecture">Architecture</a>
+                <a href="#install">Install</a>
+                <a href="https://github.com/damienheiser/muzzle">GitHub</a>
+            </div>
+            <a href="#install" class="btn btn-primary" style="padding:0.45rem 1rem;font-size:0.85rem;">Download</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="badge">macOS 15+ &bull; Native Swift &bull; Open Source</div>
+        <h1>Muzzle your traffic.</h1>
+        <p class="subtitle">
+            A native macOS firewall with deep packet inspection, AI-powered analysis,
+            22-rule WAF engine, and place-aware networking. Your Mac's guard dog.
+        </p>
+        <div class="actions">
+            <a href="#install" class="btn btn-primary">Download for macOS</a>
+            <a href="https://github.com/damienheiser/muzzle" class="btn btn-outline">View on GitHub</a>
+        </div>
+        <p class="platform">Requires macOS 15 Sequoia or later. Apple Silicon & Intel.</p>
+    </section>
+
+    <div class="app-preview">
+        <div class="window">
+            <div class="titlebar">
+                <div class="dot red"></div>
+                <div class="dot yellow"></div>
+                <div class="dot green"></div>
+                <span style="flex:1;text-align:center;font-size:0.75rem;color:var(--dark-gray);">Muzzle - Traffic Monitor</span>
+            </div>
+            <div class="screenshot">
+                <div class="sidebar-mock">
+                    <div class="cat">Overview</div>
+                    <div class="item">Dashboard</div>
+                    <div class="cat">Firewall</div>
+                    <div class="item">Outcomes</div>
+                    <div class="item">Rule Editor</div>
+                    <div class="item">PF Rules</div>
+                    <div class="item">ALF Rules</div>
+                    <div class="item">Connections</div>
+                    <div class="cat">Intelligence</div>
+                    <div class="item">Services</div>
+                    <div class="item">Telemetry</div>
+                    <div class="item active">Traffic</div>
+                    <div class="item">AI Analyzer</div>
+                    <div class="item">Ad Blocker</div>
+                    <div class="cat">Network</div>
+                    <div class="item">VPN</div>
+                    <div class="item">Locations</div>
+                </div>
+                <div class="main-mock">
+                    <div class="stat-row">
+                        <div class="stat-pill"><div class="val">12,847</div><div class="lbl">Logged</div></div>
+                        <div class="stat-pill"><div class="val">342</div><div class="lbl">Blocked</div></div>
+                        <div class="stat-pill"><div class="val">18</div><div class="lbl">Detections</div></div>
+                        <div class="stat-pill"><div class="val">4.2/s</div><div class="lbl">Rate</div></div>
+                    </div>
+                    <div class="traffic-rows">
+                        <div class="traffic-row"><span class="mono method">GET</span><span class="host">xp.apple.com</span><span class="status warn">!2</span><span class="mono" style="font-size:0.7rem;color:var(--dark-gray)">TELEM-002</span></div>
+                        <div class="traffic-row"><span class="mono method">POST</span><span class="host">o123.ingest.sentry.io</span><span class="status bad">!1</span><span class="mono" style="font-size:0.7rem;color:var(--red)">TELEM-003</span></div>
+                        <div class="traffic-row"><span class="mono method">GET</span><span class="host">www.apple.com</span><span class="status ok">200</span><span style="color:var(--dark-gray);font-size:0.7rem">clean</span></div>
+                        <div class="traffic-row"><span class="mono method">GET</span><span class="host">api.weather.apple.com</span><span class="status ok">200</span><span style="color:var(--dark-gray);font-size:0.7rem">[weatherd]</span></div>
+                        <div class="traffic-row"><span class="mono method">POST</span><span class="host">graph.facebook.com</span><span class="status warn">!3</span><span class="mono" style="font-size:0.7rem;color:var(--orange)">PII-001</span></div>
+                        <div class="traffic-row"><span class="mono method">GET</span><span class="host">www.google-analytics.com</span><span class="status bad">BLK</span><span class="mono" style="font-size:0.7rem;color:var(--red)">BLOCKED</span></div>
+                        <div class="traffic-row"><span class="mono method">GET</span><span class="host">cdn.jsdelivr.net</span><span class="status ok">200</span><span style="color:var(--dark-gray);font-size:0.7rem">clean</span></div>
+                        <div class="traffic-row"><span class="mono method">GET</span><span class="host">icloud-content.com</span><span class="status ok">200</span><span style="color:var(--dark-gray);font-size:0.7rem">[iCloud]</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="stats-bar">
+        <div class="stat"><div class="num">23</div><div class="label">Capabilities</div></div>
+        <div class="stat"><div class="num">119</div><div class="label">Outcome Presets</div></div>
+        <div class="stat"><div class="num">22</div><div class="label">WAF Rules</div></div>
+        <div class="stat"><div class="num">500K+</div><div class="label">Blocked Domains</div></div>
+        <div class="stat"><div class="num">67</div><div class="label">Tests Passing</div></div>
+    </div>
+
+    <section id="features">
+        <div class="section-inner">
+            <div class="section-title">
+                <h2>Every angle covered.</h2>
+                <p>From packet-level inspection to AI-powered analysis, Muzzle watches everything leaving your Mac.</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="icon" style="background:rgba(0,212,170,0.1);">&#x1F6E1;</div>
+                    <h3>Dual Firewall Engine</h3>
+                    <p>Unified control over macOS PF (packet filter) and ALF (application firewall). Create rules visually, preview with dry-run, apply to isolated anchors.</p>
+                    <span class="tag tag-swift">Swift</span>
+                </div>
+                <div class="feature-card">
+                    <div class="icon" style="background:rgba(231,76,60,0.1);">&#x1F50D;</div>
+                    <h3>Deep Packet Inspection</h3>
+                    <p>MITM proxy powered by mitmproxy 12. Inspect TLS traffic, detect PII leaks (SSN, credit cards, emails), catch SQL injection, XSS, and Log4Shell attempts.</p>
+                    <span class="tag tag-python">Python</span>
+                </div>
+                <div class="feature-card">
+                    <div class="icon" style="background:rgba(168,85,247,0.1);">&#x1F9E0;</div>
+                    <h3>AI-Powered Analysis</h3>
+                    <p>Dual-engine AI analysis with Apple Intelligence (FoundationModels) and Ollama local LLM fallback. Risk scoring, recommendations, and automatic tagging.</p>
+                    <span class="tag tag-ai">AI</span>
+                </div>
+                <div class="feature-card">
+                    <div class="icon" style="background:rgba(243,156,18,0.1);">&#x1F6A8;</div>
+                    <h3>22-Rule WAF Engine</h3>
+                    <p>Continuous monitoring with compiled regex rules across 5 categories: PII leaks, exfiltration, attack vectors, beacons, and telemetry. Rolling-window threat scoring.</p>
+                    <span class="tag tag-python">Python</span>
+                </div>
+                <div class="feature-card">
+                    <div class="icon" style="background:rgba(0,212,170,0.1);">&#x1F4E1;</div>
+                    <h3>119 Outcome Presets</h3>
+                    <p>Pre-built security configurations across 12 categories. One-click telemetry blocking, hardening profiles, and custom rule sequences with rollback.</p>
+                    <span class="tag tag-swift">Swift</span>
+                </div>
+                <div class="feature-card">
+                    <div class="icon" style="background:rgba(54,136,199,0.1);">&#x1F310;</div>
+                    <h3>Network Ad Blocker</h3>
+                    <p>DNS-level blocking with a Bloom filter holding 500K+ domains in ~600KB. 10 blocklist sources, 3 format parsers, NXDOMAIN for blocked queries.</p>
+                    <span class="tag tag-python">Python</span>
+                </div>
+                <div class="feature-card">
+                    <div class="icon" style="background:rgba(40,202,65,0.1);">&#x1F510;</div>
+                    <h3>VPN Manager</h3>
+                    <p>Auto-detect and manage WireGuard, Tailscale, ZeroTier, and OpenVPN connections. Connect/disconnect with one click, auto-connect per location.</p>
+                    <span class="tag tag-swift">Swift</span>
+                </div>
+                <div class="feature-card">
+                    <div class="icon" style="background:rgba(243,156,18,0.1);">&#x1F4CD;</div>
+                    <h3>Place-Aware Profiles</h3>
+                    <p>Auto-detect your network via Wi-Fi SSID, BSSID, or gateway MAC. Switch firewall profiles, DNS servers, and VPN connections based on location.</p>
+                    <span class="tag tag-swift">Swift</span>
+                </div>
+                <div class="feature-card">
+                    <div class="icon" style="background:rgba(231,76,60,0.1);">&#x1F514;</div>
+                    <h3>4-Tier Notification System</h3>
+                    <p>Smart notification routing from silent logging to modal blocking dialogs. 15-second auto-block timer. Decision memory for repeated scenarios.</p>
+                    <span class="tag tag-swift">Swift</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="architecture" class="arch-section">
+        <div class="section-inner">
+            <div class="section-title">
+                <h2>Built in layers.</h2>
+                <p>Swift UI for the interface. Python for deep inspection. Unix sockets for IPC.</p>
+            </div>
+            <div class="arch-diagram">
+                <div class="arch-box span-3">
+                    <h4>SwiftUI App Shell</h4>
+                    <p>MVVM + Actor Services &bull; 16 views &bull; Design system &bull; macOS 15+</p>
+                </div>
+                <div class="arch-box">
+                    <h4>PF Manager</h4>
+                    <p>pfctl actor service</p>
+                </div>
+                <div class="arch-box">
+                    <h4>ALF Manager</h4>
+                    <p>socketfilterfw actor</p>
+                </div>
+                <div class="arch-box">
+                    <h4>Outcome Engine</h4>
+                    <p>119 presets, rollback</p>
+                </div>
+                <div class="arch-box span-3" style="border-color:rgba(0,212,170,0.2);">
+                    <h4 style="color:var(--teal);">JSON-RPC 2.0 IPC</h4>
+                    <p>Unix domain socket &bull; NDJSON framing &bull; Bidirectional notifications</p>
+                </div>
+                <div class="arch-box">
+                    <h4>MITM Proxy</h4>
+                    <p>mitmproxy 12.x addon</p>
+                </div>
+                <div class="arch-box">
+                    <h4>Pattern Matcher</h4>
+                    <p>22 rules, 5 categories</p>
+                </div>
+                <div class="arch-box">
+                    <h4>DNS Blocker</h4>
+                    <p>Bloom filter, 500K domains</p>
+                </div>
+                <div class="arch-box span-3">
+                    <h4>Ring Buffer + Remote Logging</h4>
+                    <p>10K capacity &bull; query engine &bull; severity filtering &bull; batched HTTP forwarding</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="install" class="install-section">
+        <div class="section-inner">
+            <div class="section-title">
+                <h2>Get started in seconds.</h2>
+                <p>Clone, build, run. That's it.</p>
+            </div>
+            <div class="install-block">
+<pre><span class="comment"># Clone</span>
+git clone https://github.com/damienheiser/muzzle.git
+cd muzzle
+
+<span class="comment"># Install Python dependencies</span>
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+
+<span class="comment"># Run tests (67 tests, all passing)</span>
+pytest tests/ -v
+
+<span class="comment"># Start the proxy daemon</span>
+mfwa-proxy --port 8080
+
+<span class="comment"># Build the Swift app (Xcode or swift build)</span>
+swift build</pre>
+            </div>
+            <div style="margin-top:2rem;">
+                <a href="https://github.com/damienheiser/muzzle" class="btn btn-primary">View on GitHub</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta">
+        <h2>Ready to muzzle your traffic?</h2>
+        <p>Open source. Native macOS. No cloud dependency. Your network, your rules.</p>
+        <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+            <a href="https://github.com/damienheiser/muzzle" class="btn btn-primary">Download Muzzle</a>
+            <a href="https://github.com/damienheiser/muzzle/issues" class="btn btn-outline">Report an Issue</a>
+        </div>
+    </section>
+
+    <footer>
+        <p>Muzzle is an <a href="https://arf.io">arf.io</a> project. Built with Swift, Python, and stubbornness.</p>
+        <p style="margin-top:0.5rem;">&copy; 2026 arf.io &bull; <a href="https://github.com/damienheiser/muzzle">GitHub</a></p>
+    </footer>
+</body>
+</html>
