@@ -35,7 +35,7 @@ Source of truth for all work items.
 | 2 | PF Manager | P0 | Swift | **DONE** — full actor service |
 | 3 | ALF Manager | P0 | Swift | **DONE** — full actor service |
 | 4 | Outcome Engine | P0 | Swift | **DONE** — engine, execution, rollback |
-| 5 | Telemetry Blocker | P0 | Swift+PF | In progress |
+| 5 | Telemetry Blocker | P0 | Swift+PF | **DONE** — quick-execute, status tracking |
 | 6 | SwiftUI App Shell | P0 | Swift | **DONE** — MVVM, design system, 13 views |
 | 7 | Notification/Ask System | P0 | Swift | **DONE** — 4-tier, auto-block, banners |
 | 8 | MITM Proxy Daemon | P0 | Python | Not started |
@@ -138,7 +138,7 @@ Source of truth for all work items.
   - [x] OutcomeLoader actor (YAML directory scan, search, category grouping)
 - [x] Outcome execution engine (wired in Lunation 2)
 
-## Lunation 2 — IN PROGRESS
+## Lunation 2 — COMPLETE
 
 - [x] **Outcome Engine**
   - [x] ExecutionContext (template resolution, conditional evaluation)
@@ -168,7 +168,16 @@ Source of truth for all work items.
   - [x] Dry-run validation against pfctl
   - [x] Apply to anchor with cumulative session rules
   - [x] Added ruleEditor sidebar item with routing
-- [ ] **Telemetry Blocker**
-  - [ ] Wire telemetry outcome presets to execution engine
-  - [ ] Quick-execute buttons for common telemetry blocks
-  - [ ] Telemetry status dashboard widget
+- [x] **Telemetry Blocker**
+  - [x] TelemetryViewModel (load telemetry outcomes, quick-execute, rollback, status tracking)
+  - [x] TelemetryBlockerView (Apple + third-party sections, one-click block/remove, status banner)
+  - [x] Quick-execute with default options for simple outcomes
+  - [x] Customize button linking to OutcomeExecutionView for outcomes with options
+  - [x] Active block counter and per-outcome applied status
+  - [x] Added telemetry sidebar item with routing
+
+## Lunation 3 — Next Up
+
+- [ ] MITM Proxy Daemon (mitmproxy addon pipeline)
+- [ ] Pattern Matcher (WAF rules, PII detection, attack vectors)
+- [ ] Proxy <-> App IPC (Unix socket, JSON-RPC)
