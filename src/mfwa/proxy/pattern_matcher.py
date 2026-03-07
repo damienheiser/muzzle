@@ -78,7 +78,7 @@ class PatternMatcher:
                 if m:
                     matched_content = m.group(0)
 
-            if not matched_content and rule.check_headers:
+            if not matched_content and rule.check_headers and ctx.request_headers:
                 header_str = "\n".join(
                     f"{k}: {v}" for k, v in ctx.request_headers.items()
                 )
