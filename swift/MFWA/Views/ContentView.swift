@@ -62,6 +62,8 @@ struct ContentView: View {
             ConnectionsView()
         case .services:
             ServiceBrowserView()
+        case .telemetry:
+            TelemetryBlockerView()
         case .trafficMonitor:
             PlaceholderView(title: "Traffic Monitor", icon: "waveform.path.ecg", subtitle: "Coming in Phase 3")
         case .adBlocker:
