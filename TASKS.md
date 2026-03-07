@@ -209,10 +209,65 @@ Source of truth for all work items.
   - [x] 41 Python tests (ring buffer: 9, pattern matcher: 20, IPC protocol: 12)
   - [x] All passing, ruff lint clean
 
-## Lunation 4 — Next Up
+## Lunation 4 — COMPLETE
 
-- [ ] AI Analyzer — Apple Intelligence (FoundationModels)
-- [ ] AI Analyzer — Ollama fallback
-- [ ] One-Off Packet Detector
-- [ ] WAF Continuous Monitor
-- [ ] Traffic Dashboard
+- [x] **AI Analyzer**
+  - [x] AIAnalyzerViewModel (Apple Intelligence + Ollama dual-engine)
+  - [x] Ollama REST API integration (generate endpoint, structured prompt/response)
+  - [x] Apple Intelligence stub (FoundationModels canImport guard, structured fallback)
+  - [x] Risk scoring, recommendation generation, tag extraction
+  - [x] AIAnalyzerView (analysis cards, config sidebar, engine selection)
+- [x] **One-Off Packet Detector** (Python)
+  - [x] PacketDetector class with deep analysis
+  - [x] 5 heuristic rules (large payload, unusual method, missing UA, high entropy, response ratio)
+  - [x] Risk scoring with category diversity and volume bonuses
+  - [x] Content fingerprinting for dedup
+  - [x] Batch analysis support
+- [x] **WAF Continuous Monitor** (Python)
+  - [x] WAFMonitor attaches to ring buffer as listener
+  - [x] Rolling window threat scoring with rate-based anomaly detection
+  - [x] Auto-block recommendations (monitor/alert/block thresholds)
+  - [x] Alert aggregation, deduplication, callback system
+  - [x] ThreatEvent model with serialization
+- [x] **Traffic Dashboard**
+  - [x] TrafficDashboardViewModel (IPC streaming, auto-refresh, filters)
+  - [x] TrafficDashboardView (real-time table, stats pills, detection sidebar, top hosts)
+  - [x] Filter bar (search, detections-only, blocked-only)
+  - [x] Disconnected state with daemon start instructions
+- [x] **Logs View**
+  - [x] LogsView (monospaced log viewer, severity filtering, auto-scroll)
+  - [x] Search, level filter (all/detections/blocked/errors)
+- [x] **Tests**
+  - [x] 67 Python tests total (bloom: 6, WAF: 6, packet detector: 10, + previous 45)
+  - [x] All passing, ruff lint clean
+
+## Lunation 5 — COMPLETE
+
+- [x] **Location Profiles**
+  - [x] LocationProfile model (SSID/BSSID/gateway fingerprint, DHCP/static, security settings)
+  - [x] LocationViewModel (CoreWLAN detection, auto-match, gateway MAC via arp)
+  - [x] LocationProfilesView (profile cards, add/edit sheets, activation, badges)
+  - [x] ProfileEditorSheet (full form with network fingerprint, IP config, security sections)
+  - [x] 3 built-in profiles: Home, Office, Public Wi-Fi
+- [x] **VPN Manager**
+  - [x] VPNProfile model (WireGuard, Tailscale, ZeroTier, OpenVPN)
+  - [x] VPNViewModel (auto-detect installed VPNs, connect/disconnect via shell)
+  - [x] VPNManagerView (detection, connection cards, status indicators)
+- [x] **Network Ad Blocker**
+  - [x] BloomFilter (SHA-256 double hashing, optimal size/hash calculation, ~600KB for 500K domains)
+  - [x] BlocklistManager (10 sources, hosts/domains/adblock format parsers, cache, whitelist)
+  - [x] DNSBlockingServer (UDP proxy, NXDOMAIN for blocked, upstream forwarding)
+  - [x] AdBlockerView (source management, whitelist, stats, block page info)
+- [x] **Browser Extensions** — shared core already complete from Phase 0
+
+## Lunation 6 — COMPLETE
+
+- [x] **Settings**
+  - [x] SettingsView (proxy, notifications, AI, DNS, general settings via @AppStorage)
+- [x] **Drift Monitor**
+  - [x] DriftMonitorView (monitored components, drift event cards, restore/acknowledge)
+  - [x] DriftEvent model with severity levels
+- [x] **All Views Wired**
+  - [x] AI Analyzer + Drift Monitor added to sidebar (intelligence category)
+  - [x] All PlaceholderViews replaced with real implementations
+  - [x] 16 sidebar items across 5 categories, all routed

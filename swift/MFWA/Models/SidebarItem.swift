@@ -15,6 +15,8 @@ enum SidebarItem: String, CaseIterable, Identifiable, Hashable {
     case services = "Services"
     case telemetry = "Telemetry"
     case trafficMonitor = "Traffic"
+    case aiAnalyzer = "AI Analyzer"
+    case driftMonitor = "Drift Monitor"
     case adBlocker = "Ad Blocker"
 
     // Network
@@ -38,6 +40,8 @@ enum SidebarItem: String, CaseIterable, Identifiable, Hashable {
         case .services: return "list.bullet.rectangle.portrait"
         case .telemetry: return "eye.slash.fill"
         case .trafficMonitor: return "waveform.path.ecg"
+        case .aiAnalyzer: return "brain"
+        case .driftMonitor: return "exclamationmark.arrow.triangle.2.circlepath"
         case .adBlocker: return "shield.lefthalf.filled"
         case .vpn: return "lock.shield"
         case .locations: return "location.fill"
@@ -52,7 +56,7 @@ enum SidebarItem: String, CaseIterable, Identifiable, Hashable {
             return .overview
         case .outcomes, .ruleEditor, .pfRules, .alfRules, .activeConnections:
             return .firewall
-        case .services, .telemetry, .trafficMonitor, .adBlocker:
+        case .services, .telemetry, .trafficMonitor, .aiAnalyzer, .driftMonitor, .adBlocker:
             return .intelligence
         case .vpn, .locations:
             return .network

@@ -65,17 +65,21 @@ struct ContentView: View {
         case .telemetry:
             TelemetryBlockerView()
         case .trafficMonitor:
-            PlaceholderView(title: "Traffic Monitor", icon: "waveform.path.ecg", subtitle: "Coming in Phase 3")
+            TrafficDashboardView()
+        case .aiAnalyzer:
+            AIAnalyzerView()
+        case .driftMonitor:
+            DriftMonitorView()
         case .adBlocker:
-            PlaceholderView(title: "Ad Blocker", icon: "shield.lefthalf.filled", subtitle: "Coming in Phase 5")
+            AdBlockerView()
         case .vpn:
-            PlaceholderView(title: "VPN Manager", icon: "lock.shield", subtitle: "Coming in Phase 5")
+            VPNManagerView()
         case .locations:
-            PlaceholderView(title: "Location Profiles", icon: "location.fill", subtitle: "Coming in Phase 5")
+            LocationProfilesView()
         case .settings:
-            PlaceholderView(title: "Settings", icon: "gear", subtitle: "Coming in Phase 6")
+            SettingsView()
         case .logs:
-            PlaceholderView(title: "Logs", icon: "doc.text.magnifyingglass", subtitle: "Coming in Phase 4")
+            LogsView()
         case nil:
             PlaceholderView(
                 title: "mfwa",
