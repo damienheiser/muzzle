@@ -1,6 +1,6 @@
 """Tests for the WAF pattern matching engine."""
 
-from mfwa.logging.models import DetectionCategory, Severity
+from mfwa.logging.models import Severity
 from mfwa.proxy.pattern_matcher import MatchContext, PatternMatcher
 
 

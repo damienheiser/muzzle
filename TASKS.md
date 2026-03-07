@@ -38,8 +38,8 @@ Source of truth for all work items.
 | 5 | Telemetry Blocker | P0 | Swift+PF | **DONE** — quick-execute, status tracking |
 | 6 | SwiftUI App Shell | P0 | Swift | **DONE** — MVVM, design system, 13 views |
 | 7 | Notification/Ask System | P0 | Swift | **DONE** — 4-tier, auto-block, banners |
-| 8 | MITM Proxy Daemon | P0 | Python | Not started |
-| 9 | Pattern Matcher | P0 | Python | WAF rules designed |
+| 8 | MITM Proxy Daemon | P0 | Python | **DONE** — addon pipeline, daemon, IPC |
+| 9 | Pattern Matcher | P0 | Python | **DONE** — 22 rules, 5 categories, 41 tests |
 | 10 | WAF Continuous Monitor | P1 | Python | Architecture done |
 | 11 | One-Off Packet Detector | P1 | Python | Architecture done |
 | 12 | AI Analyzer (Apple Intelligence) | P1 | Swift | API validated |
@@ -176,8 +176,43 @@ Source of truth for all work items.
   - [x] Active block counter and per-outcome applied status
   - [x] Added telemetry sidebar item with routing
 
-## Lunation 3 — Next Up
+## Lunation 3 — COMPLETE
 
-- [ ] MITM Proxy Daemon (mitmproxy addon pipeline)
-- [ ] Pattern Matcher (WAF rules, PII detection, attack vectors)
-- [ ] Proxy <-> App IPC (Unix socket, JSON-RPC)
+- [x] **Traffic Logging System**
+  - [x] TrafficEntry/Detection data models with full serialization
+  - [x] TrafficRingBuffer (thread-safe, fixed-capacity circular buffer, 10K default)
+  - [x] Query engine (filter by time, service, severity, blocked, detections)
+  - [x] Listener callbacks for real-time streaming
+  - [x] RemoteForwarder (background HTTP POST, batching, retry, auth token, TLS toggle)
+  - [x] Severity-based filtering for remote forwarding (only forward HIGH+ etc.)
+- [x] **Pattern Matcher**
+  - [x] 22 compiled regex rules across 5 categories
+  - [x] PII leak detection (email, phone, SSN, credit card, serial, UUID, MAC, coords, home dir)
+  - [x] Exfiltration detection (base64 in URL/body, file paths)
+  - [x] Attack vector detection (SQLi, XSS, path traversal, command injection, Log4Shell, SSRF)
+  - [x] Beacon detection (suspicious user-agents)
+  - [x] Telemetry endpoint detection (Google, Apple, crash reporting SDKs)
+- [x] **MITM Proxy Daemon**
+  - [x] mitmproxy addon pipeline (ServiceTagger → PatternInspector → TrafficLogger)
+  - [x] ServiceTaggerDB (loads service YAML, exact + wildcard hostname matching)
+  - [x] ProxyDaemon orchestrator (mitmproxy subprocess, ring buffer, IPC server)
+  - [x] Real-time detection alert streaming to Swift clients
+  - [x] CLI entry point with remote logging config options
+- [x] **Proxy ↔ App IPC**
+  - [x] JSON-RPC 2.0 protocol with NDJSON framing
+  - [x] IPCServer (async Unix socket, multi-client, method registration)
+  - [x] 10 RPC methods (proxy.status/start/stop, traffic.recent/query/stats/detections, logging.configure/status)
+  - [x] Bidirectional notifications (traffic.entry, detection.alert)
+  - [x] Swift ProxyIPCClient actor (Unix socket, call/notify, notification handlers)
+  - [x] TrafficLogEntry/TrafficDetection/TrafficSeverity Swift models
+- [x] **Tests**
+  - [x] 41 Python tests (ring buffer: 9, pattern matcher: 20, IPC protocol: 12)
+  - [x] All passing, ruff lint clean
+
+## Lunation 4 — Next Up
+
+- [ ] AI Analyzer — Apple Intelligence (FoundationModels)
+- [ ] AI Analyzer — Ollama fallback
+- [ ] One-Off Packet Detector
+- [ ] WAF Continuous Monitor
+- [ ] Traffic Dashboard
